@@ -13,3 +13,8 @@
 - Unicode tokenization, cloze and source-matching modes, page citations, seeded tests and grading.
 - Local TXT/PDF import, CLI JSON export and interactive browser demo.
 - Unit tests for text, Cyrillic, apostrophe variants, extraction bounds, and PDF page provenance.
+
+## 0.2.1 — 2026-12-24
+- Clear old quizzes when lesson material changes; ignore a file read that completes after a newer source is chosen.
+- Clarify text-only file selection, improve oversized TXT feedback, and guard malformed HTTP URLs.
+- Add a UI-state regression test.

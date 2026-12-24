@@ -7,7 +7,8 @@ const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=ut
 const allowed = new Set(['/demo/index.html','/demo/standalone.html','/demo/style.css','/demo/app.mjs','/src/quiz.mjs','/src/pdf.mjs','/node_modules/pdfjs-dist/build/pdf.mjs','/node_modules/pdfjs-dist/build/pdf.worker.mjs']);
 export function createDemoServer() {
   return http.createServer(async (req,res)=>{
-    const url = new URL(req.url, 'http://localhost');
+    let url;
+    try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Invalid URL'); }
     if (req.method !== 'GET') { res.writeHead(405); return res.end('Method not allowed'); }
     if (url.pathname === '/') { res.writeHead(302, { Location:'/demo/index.html' }); return res.end(); }
     const name = url.pathname;

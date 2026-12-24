@@ -10,3 +10,9 @@ Local verification, 24 December 2026:
 - Browser-level interactive verification was not completed during local review because the remote browser could not connect to the local test server; the HTTP routes were tested programmatically.
 
 No private DONO AI data was used in the validation. No star, download, user, school or adoption statistics are claimed. This is an early-stage open-source component; feedback from real learners and educators is the next priority.
+
+## Follow-up review — 0.2.1
+
+- Local regression suite: **11 passed, 0 failed, 0 skipped**, including a simulated UI state test covering stale test removal, file-read racing, and oversized TXT input.
+- Dependency audit again reported zero known vulnerabilities.
+- Standalone HTML regenerated. The installed headless browser executable was unavailable, so the UI test uses a simulated DOM, not a real-browser session.

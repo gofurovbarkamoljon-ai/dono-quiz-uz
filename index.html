@@ -3,7 +3,7 @@
 </style></head>
 <body><main><header><div class="mark">D</div><div><p class="eyebrow">OCHIQ KODLI TA’LIM MODULI</p><h1>DONO Quiz Uz</h1><p class="sub">Matn va PDF’dan manbali testlar. Ma’lumotlar qurilmangizda qoladi.</p></div></header>
 <section class="panel"><h2>1. Dars materialini kiriting</h2><p class="sub" id="standaloneNotice" hidden>Bu bir faylli oflayn versiya matn va TXT uchun. PDF import uchun to‘liq versiyani ishlating.</p><label>Dars matni<textarea id="lesson" rows="9" placeholder="Kamida bir necha to‘liq gap kiriting..."></textarea></label>
-<div class="controls"><label>TXT yoki PDF fayl<input type="file" id="file" accept=".txt,.pdf,application/pdf,text/plain"></label><label>Savollar soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><button id="generate">Test tuzish</button> <button id="example" class="secondary">Namunaviy dars</button></section>
+<div class="controls"><label><span id="fileLabel">TXT yoki PDF fayl</span><input type="file" id="file" accept=".txt,.pdf,application/pdf,text/plain"></label><label>Savollar soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><button id="generate">Test tuzish</button> <button id="example" class="secondary">Namunaviy dars</button></section>
 <section class="panel" id="quiz" hidden><h2>2. Testni yeching</h2><form id="answers"></form><div id="result" role="status" aria-live="polite"></div><div class="controls"><button id="download" class="secondary">JSON eksport</button><button id="questions" class="secondary">Test varag‘i (Markdown)</button><button id="key" class="secondary">Javoblar bilan (Markdown)</button></div></section>
 <footer>MIT litsenziyasi · PDF.js ixtiyoriy kutubxona · Savollarni o‘qituvchi tekshirishi tavsiya etiladi.</footer></main><script type="module">/**
  * DONO Quiz Uz. Source-grounded, local multiple-choice quiz generation.
@@ -201,15 +201,30 @@ async function readPdf(bytes, options) {
 
 
 const $ = id => document.getElementById(id);
-let pages = null, quiz = [], activeUrl = null;
+let pages = null, quiz = [], activeUrl = null, sourceRevision = 0;
+function resetQuiz() {
+  quiz = [];
+  $('quiz').hidden = true;
+  $('answers').replaceChildren();
+  $('result').textContent = '';
+}
+function changeSource() {
+  sourceRevision++;
+  pages = null;
+  resetQuiz();
+  $('generate').disabled = false;
+}
 const standalone = location.protocol === 'file:' || document.documentElement.dataset.standalone === 'yes';
-if(standalone){$('file').accept='.txt,text/plain';$('standaloneNotice').hidden=false;}
+if(standalone){$('file').accept='.txt,text/plain';$('fileLabel').textContent='TXT fayl';$('standaloneNotice').hidden=false;}
 const example = 'Temirbeton konstruksiya beton va armaturadan tashkil topadi. Beton siqilish kuchlarini yaxshi qabul qiladi. Poydevor inshoot yuklarini gruntga uzatadi. Armatura cho‘zilish kuchlarini qabul qiladi. Ko‘prik tayanchlari oraliq konstruksiyasidan keladigan yuklarni qabul qiladi. Suv o‘tkazgich inshooti yo‘l ko‘tarmasi ostidan suv o‘tkazadi.';
-$('example').onclick = () => { $('lesson').value = example; pages = null; $('status').textContent = 'Namuna yuklandi.'; };
-$('lesson').addEventListener('input', () => { pages = null; });
+$('example').onclick = () => { changeSource(); $('file').value = ''; $('lesson').value = example; $('status').textContent = 'Namuna yuklandi.'; };
+$('lesson').addEventListener('input', () => { changeSource(); $('file').value = ''; $('status').textContent = 'Matn o‘zgardi. Yangi test tuzing.'; });
 $('file').addEventListener('change', async () => {
   const file = $('file').files[0];
   if (!file) return;
+  changeSource();
+  const revision = sourceRevision;
+  $('lesson').value = '';
   $('generate').disabled = true;
   $('status').textContent = 'Fayl o‘qilmoqda…';
   try {
@@ -218,17 +233,21 @@ $('file').addEventListener('change', async () => {
       if(file.size > 60*1024*1024)throw new Error('PDF 60 MiB dan kichik bo‘lishi kerak.');
       const pdfjs = await import('../node_modules/pdfjs-dist/build/pdf.mjs');
       pdfjs.GlobalWorkerOptions.workerSrc = new URL('../node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
-      const result = await extractPdfPages(pdfjs, new Uint8Array(await file.arrayBuffer()), { onProgress: p => $('status').textContent = p.page + ' / ' + p.total + ' sahifa' });
+      const result = await extractPdfPages(pdfjs, new Uint8Array(await file.arrayBuffer()), { onProgress: p => { if (revision === sourceRevision) $('status').textContent = p.page + ' / ' + p.total + ' sahifa'; } });
+      if (revision !== sourceRevision) return;
       pages = result.pages; $('lesson').value = pages.map(p => p.text).join('\n\n');
       $('status').textContent = pages.length ? pages.length + ' sahifa o‘qildi. ' + (result.skippedTextless ? result.skippedTextless + ' sahifada matn yo‘q. ' : '') + (result.truncated?'Limitgacha o‘qildi.':'') : 'Matn topilmadi. Skan PDF uchun avval OCR kerak.';
     } else {
       if (file.size > 1_000_000) throw new Error('TXT fayl juda katta.');
-      pages = null; $('lesson').value = await file.text(); $('status').textContent = 'Matn yuklandi.';
+      const content = await file.text();
+      if (revision !== sourceRevision) return;
+      pages = null; $('lesson').value = content; $('status').textContent = 'Matn yuklandi.';
     }
-  } catch (e) { pages = null; $('status').textContent = e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')) ? e.message : e.name === 'PasswordException' ? 'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.' : 'Fayl o‘qilmadi. PDF.js o‘rnatilganini tekshiring yoki matn kiriting.'; }
-  finally { $('generate').disabled = false; }
+  } catch (e) { if (revision !== sourceRevision) return; pages = null; $('status').textContent = e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')||e.message.includes('TXT fayl')) ? e.message : e.name === 'PasswordException' ? 'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.' : 'Fayl o‘qilmadi. PDF.js o‘rnatilganini tekshiring yoki matn kiriting.'; }
+  finally { if (revision === sourceRevision) { $('generate').disabled = false; $('file').value = ''; } }
 });
 $('generate').onclick = () => {
+  resetQuiz();
   try {
     quiz = generateQuiz(pages || $('lesson').value, { count: Number($('count').value), mode: $('mode').value });
     $('status').textContent = quiz.length ? quiz.length + ' ta savol tayyor.' : 'Matn yoki turli so‘zlar yetarli emas. Yana bir necha gap kiriting.';
