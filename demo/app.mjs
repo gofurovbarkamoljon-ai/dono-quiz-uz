@@ -1,0 +1,53 @@
+import { generateQuiz, gradeQuiz } from '../src/quiz.mjs';
+import { extractPdfPages } from '../src/pdf.mjs';
+const $ = id => document.getElementById(id);
+let pages = null, quiz = [], activeUrl = null;
+const example = 'Temirbeton konstruksiya beton va armaturadan tashkil topadi. Beton siqilish kuchlarini yaxshi qabul qiladi. Poydevor inshoot yuklarini gruntga uzatadi. Armatura cho‘zilish kuchlarini qabul qiladi. Ko‘prik tayanchlari oraliq konstruksiyasidan keladigan yuklarni qabul qiladi. Suv o‘tkazgich inshooti yo‘l ko‘tarmasi ostidan suv o‘tkazadi.';
+$('example').onclick = () => { $('lesson').value = example; pages = null; $('status').textContent = 'Namuna yuklandi.'; };
+$('lesson').addEventListener('input', () => { pages = null; });
+$('file').addEventListener('change', async () => {
+  const file = $('file').files[0];
+  if (!file) return;
+  $('generate').disabled = true;
+  $('status').textContent = 'Fayl o‘qilmoqda…';
+  try {
+    if (file.name.toLowerCase().endsWith('.pdf')) {
+      const pdfjs = await import('../node_modules/pdfjs-dist/build/pdf.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL('../node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
+      const result = await extractPdfPages(pdfjs, new Uint8Array(await file.arrayBuffer()), { onProgress: p => $('status').textContent = p.page + ' / ' + p.total + ' sahifa' });
+      pages = result.pages; $('lesson').value = pages.map(p => p.text).join('\n\n');
+      $('status').textContent = pages.length ? pages.length + ' sahifa o‘qildi. ' + (result.skippedTextless ? result.skippedTextless + ' sahifada matn yo‘q. ' : '') + (result.truncated?'Limitgacha o‘qildi.':'') : 'Matn topilmadi. Skan PDF uchun avval OCR kerak.';
+    } else {
+      if (file.size > 1_000_000) throw new Error('TXT fayl juda katta.');
+      pages = null; $('lesson').value = await file.text(); $('status').textContent = 'Matn yuklandi.';
+    }
+  } catch (e) { pages = null; $('status').textContent = 'Fayl o‘qilmadi. PDF uchun npm install orqali PDF.js o‘rnating yoki matn kiriting.'; }
+  finally { $('generate').disabled = false; }
+});
+$('generate').onclick = () => {
+  try {
+    quiz = generateQuiz(pages || $('lesson').value, { count: Number($('count').value), mode: $('mode').value });
+    $('status').textContent = quiz.length ? quiz.length + ' ta savol tayyor.' : 'Matn yoki turli so‘zlar yetarli emas. Yana bir necha gap kiriting.';
+    $('quiz').hidden = quiz.length === 0; $('answers').replaceChildren(); $('result').textContent = '';
+    for (const q of quiz) {
+      const field = document.createElement('fieldset'), legend = document.createElement('legend');
+      legend.textContent = q.id + '. ' + q.question + (q.source.page ? ' (' + q.source.page + '-sahifa)' : '');
+      field.append(legend);
+      q.choices.forEach((choice, i) => { const label = document.createElement('label'), radio = document.createElement('input'); radio.type = 'radio'; radio.name = 'q'+q.id; radio.value = String(i); label.append(radio, document.createTextNode(choice)); field.append(label); });
+      const feedback = document.createElement('p'); feedback.dataset.feedback = String(q.id); field.append(feedback); $('answers').append(field);
+    }
+    if (quiz.length) { const button = document.createElement('button'); button.type = 'submit'; button.textContent = 'Javoblarni tekshirish'; $('answers').append(button); }
+  } catch (e) { $('status').textContent = e.message; $('quiz').hidden = true; }
+};
+$('answers').onsubmit = event => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  const grade = gradeQuiz(quiz, quiz.map(q => data.has('q'+q.id) ? Number(data.get('q'+q.id)) : null));
+  $('result').textContent = 'Natija: ' + grade.score + ' / ' + grade.total + ' (' + grade.percentage + '%)';
+  grade.items.forEach((item,i) => {const node = $('answers').querySelector('[data-feedback="'+quiz[i].id+'"]'); node.className=item.correct?'correct':'incorrect'; node.textContent=(item.correct?'To‘g‘ri! ':'To‘g‘ri javob: '+item.answer+'. ')+'Manba: '+item.source.text;});
+};
+$('download').onclick = () => {
+  if (activeUrl) URL.revokeObjectURL(activeUrl);
+  activeUrl = URL.createObjectURL(new Blob([JSON.stringify(quiz,null,2)],{type:'application/json'}));
+  const a=document.createElement('a'); a.href=activeUrl; a.download='dono-quiz.json'; a.click();
+};

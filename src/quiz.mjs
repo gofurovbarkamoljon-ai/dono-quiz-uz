@@ -1,0 +1,118 @@
+/**
+ * DONO Quiz Uz. Source-grounded, local multiple-choice quiz generation.
+ * No AI service, account, network request, or student data storage is required.
+ */
+const MAX_TEXT = 150_000;
+const TOKEN = /[\p{L}\p{M}]+(?:[‘’ʻʼ'-][\p{L}\p{M}]+)*/gu;
+const STOP = new Set(
+  ('bilan kerak uchun yoki hamda orqali bo\'ladi bo\'lib hisoblanadi qilib uning bunda qanday bo\'lgan bo\'yicha ular haqida mumkin ushbu kabi tomonidan orqali mazkur esa bo\'lsa barcha ancha juda o\'sha shunda bunda shuning ' +
+  'билан керак учун ёки ҳамда орқали бўлади бўлиб ҳисобланади қилиб унинг бунда қандай бўлган бўйича улар ҳақида мумкин ушбу каби томонидан мазкур барча ' +
+  'that from this with which their about these those therefore because would should also').split(' ').map(normalize)
+);
+function normalize(word) {
+  return word.normalize('NFC').toLocaleLowerCase('uz').replace(/[‘’ʻʼ]/g, "'");
+}
+function tokens(text) {
+  return Array.from(text.matchAll(TOKEN), m => ({ word: m[0], key: normalize(m[0]), start: m.index, end: m.index + m[0].length }));
+}
+function good(token) {
+  return token.word.length >= 4 && token.word.length <= 40 && !STOP.has(token.key);
+}
+function rngFrom(seed) {
+  if (seed === undefined) return Math.random;
+  if (!Number.isInteger(seed)) throw new TypeError('seed must be an integer');
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(items, random) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+function normalizePages(input) {
+  const pages = typeof input === 'string' ? [{ text: input }] : input;
+  if (!Array.isArray(pages)) throw new TypeError('Expected text or [{page, text}]');
+  if (pages.length > 400) throw new RangeError('At most 400 pages');
+  let total = 0;
+  return pages.map(p => {
+    if (!p || typeof p.text !== 'string') throw new TypeError('Each page must contain text');
+    if (p.page !== undefined && (!Number.isInteger(p.page) || p.page < 1)) throw new TypeError('Invalid page number');
+    total += p.text.length;
+    if (total > MAX_TEXT) throw new RangeError('Text exceeds 150,000 characters');
+    return { page: p.page ?? null, text: p.text };
+  });
+}
+/**
+ * @param {string|Array<{page?:number,text:string}>} input
+ * @param {{count?:number,mode?:'cloze'|'concept',seed?:number}} options
+ * @returns {Array<{id:number,question:string,choices:string[],answerIndex:number,answer:string,source:{text:string,page:number|null}}>}
+ *
+ * Concept mode asks which sentence appears in the source. It is NOT an LLM
+ * or a factual verifier. Generated quizzes should be reviewed by a teacher.
+ */
+export function generateQuiz(input, { count = 5, mode = 'cloze', seed } = {}) {
+  if (!Number.isInteger(count) || count < 1 || count > 50) throw new RangeError('count must be 1–50');
+  if (!['cloze', 'concept'].includes(mode)) throw new TypeError('Unsupported quiz mode');
+  const pages = normalizePages(input), random = rngFrom(seed);
+  const pool = new Map();
+  const candidates = [];
+  for (const p of pages) {
+    for (const token of tokens(p.text)) if (good(token) && !pool.has(token.key)) pool.set(token.key, token);
+    for (const raw of p.text.split(/(?<=[.!?])\s+|\n+/u)) {
+      const text = raw.trim();
+      if (text.length >= 18 && text.length <= 350 && !/https?:\/\/|www\.|_{3,}|\?$/.test(text) && tokens(text).length >= 4) {
+        candidates.push({ text, page: p.page });
+      }
+    }
+  }
+  const result = [], usedAnswers = new Set(), seenSentences = new Set();
+  for (const s of shuffle(candidates, random)) {
+    const sentenceKey = normalize(s.text);
+    if (seenSentences.has(sentenceKey)) continue;
+    const words = tokens(s.text);
+    const sentenceKeys = new Set(words.map(t => t.key));
+    const counts = new Map();
+    for (const token of words) counts.set(token.key, (counts.get(token.key) || 0) + 1);
+    const answerCandidates = shuffle(words.filter(t => good(t) && counts.get(t.key) === 1 && !usedAnswers.has(t.key)), random)
+      .sort((a, b) => Math.min(b.word.length, 12) - Math.min(a.word.length, 12));
+    for (const a of answerCandidates) {
+      const distractors = shuffle([...pool.values()].filter(w => !sentenceKeys.has(w.key)), random)
+        .sort((x, y) => Math.abs(x.word.length - a.word.length) - Math.abs(y.word.length - a.word.length)).slice(0, 3);
+      if (distractors.length < 2) continue;
+      const blank = s.text.slice(0, a.start) + '_____' + s.text.slice(a.end);
+      const replacements = distractors.map(w => w.word);
+      const answer = mode === 'cloze' ? a.word : s.text;
+      const wrong = mode === 'cloze' ? replacements : replacements.map(w => s.text.slice(0, a.start) + w + s.text.slice(a.end));
+      // Concept distractors cannot be other exact statements found in the supplied text.
+      const valid = mode === 'concept' ? wrong.filter(w => !candidates.some(x => normalize(x.text) === normalize(w))) : wrong;
+      if (valid.length < 2) continue;
+      const choices = shuffle([answer, ...valid], random);
+      result.push({
+        id: result.length + 1,
+        question: mode === 'cloze' ? blank : 'Dars matniga ko‘ra qaysi fikr to‘g‘ri?',
+        choices, answerIndex: choices.indexOf(answer), answer,
+        source: { text: s.text, page: s.page },
+      });
+      seenSentences.add(sentenceKey);
+      usedAnswers.add(a.key);
+      break;
+    }
+    if (result.length === count) break;
+  }
+  return result;
+}
+/** Answers are zero-based choice indexes, one per question (null for skipped). */
+export function gradeQuiz(quiz, answers) {
+  if (!Array.isArray(quiz) || !Array.isArray(answers)) throw new TypeError('Expected quiz and answers arrays');
+  const items = quiz.map((q, i) => ({ id: q.id, correct: Number.isInteger(answers[i]) && answers[i] === q.answerIndex, answer: q.answer, source: q.source }));
+  const score = items.filter(i => i.correct).length;
+  return { score, total: items.length, percentage: items.length ? Math.round(100 * score / items.length) : 0, items };
+}
