@@ -1,0 +1,80 @@
+# DONO Quiz Uz
+
+**Mahalliy ishlaydigan o‘zbekcha dars testi generatori.** Matn yoki matnli PDF fayldan manbaga asoslangan testlar tuzing, javoblarni tekshiring va natijani eksport qiling.
+
+DONO Quiz Uz is an open-source, privacy-first toolkit for creating practice questions from Uzbek lesson material. It is a standalone learning component derived from the DONO AI quiz workflow; the hosted DONO AI application, user accounts, financial data and private server configuration are **not** part of this repository.
+
+## Imkoniyatlar / Features
+
+- O‘zbek lotin va kirill yozuvi, apostrof variantlari va Unicode matn; boshqa tillardagi matn ham ishlashi mumkin.
+- Bo‘sh joyni to‘ldirish (cloze) va manbaga mos fikrni tanlash (concept).
+- Har bir javobning asl gapini va PDF sahifa raqamini ko‘rsatadi.
+- Matnli PDF faylni qurilmada o‘qish (optional PDF.js dependency); fayl serverga yuborilmaydi.
+- Takrorlanuvchi testlar uchun seed, avtomatik baholash, JSON eksport.
+- AI API kaliti, hisob, foydalanuvchi ma’lumotlari bazasi yoki sun’iy intellekt xizmati talab qilinmaydi.
+
+This is a rule-based study tool, not a generative LLM. Questions and answers are drawn from the supplied text. Teachers and students should review each question before using it for an assessment.
+
+## Ishga tushirish / Quick start (Node.js 20+)
+
+```bash
+npm install
+npm test
+npm run demo
+```
+
+Brauzerda terminal ko‘rsatgan mahalliy manzilni oching. Matn kiriting yoki PDF/TXT fayl tanlang, testni yeching. PDF qo‘llab-quvvatlashi uchun PDF.js kutubxonasi dastlab o‘rnatilishi kerak. Keyin matn va matnli PDF bilan ishlash uchun internet yoki API talab qilinmaydi.
+
+### CLI
+
+Text-only mode runs without installing optional dependencies:
+
+```bash
+node bin/dono-quiz.mjs examples/temirbeton.txt --count 5 --seed 42
+```
+
+PDF (requires the optional `pdfjs-dist` dependency):
+
+```bash
+node bin/dono-quiz.mjs dars.pdf --count 10 --mode concept --seed 42
+```
+
+### JavaScript API
+
+```js
+import { generateQuiz, gradeQuiz } from './src/quiz.mjs';
+
+const questions = generateQuiz([
+  { page: 1, text: 'Temirbeton konstruksiya beton va armaturadan tashkil topadi. Poydevor inshoot yuklarini gruntga uzatadi. Beton siqilish kuchlarini yaxshi qabul qiladi.' }
+], { count: 3, seed: 42 });
+
+console.log(questions);
+console.log(gradeQuiz(questions, [0, 2, 1]));
+```
+
+Each question includes the candidate choices, zero-based correct answer index, exact source sentence and optional PDF page. `gradeQuiz` accepts zero-based choice indexes. The generator returns fewer questions than requested if there is insufficient material.
+
+## Cheklovlar / Limitations
+
+- The tool reads PDFs with an embedded text layer, not scanned images. Use OCR separately for scanned PDFs. Password-protected PDFs are not bypassed.
+- Source punctuation and multi-column PDF reading order can affect question quality.
+- Concept questions test correspondence to the lesson text, not deeper reasoning. Distractors are selected from source vocabulary and must be reviewed.
+- Max input: 150,000 characters, 400 pages or 60 MiB PDF, 50 requested questions.
+- The project does not send a user's text or PDFs to external services. Do not share confidential teaching material or private test results in public issues.
+
+## Loyiha yo‘l xaritasi / Roadmap
+
+- Improve Uzbek morphology and distractor relevance.
+- Add easier teacher review and export to common learning formats.
+- Test more public-domain and openly licensed Uzbek texts.
+- Improve accessibility and gather voluntary feedback from educators.
+
+The project is an early-stage module. It has no claimed adoption metrics yet.
+
+## Contributing
+
+Bug reports and improvements are welcome. Please use synthetic, public-domain, or appropriately licensed sample texts. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## License
+
+DONO Quiz Uz own source code is released under the [MIT License](LICENSE). PDF.js, an optional external dependency, is separately licensed under Apache-2.0 by its own contributors. No DONO AI production secrets, databases, user records, hosted-service code, or visual assets are included here.
