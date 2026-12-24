@@ -4,6 +4,10 @@
 
 DONO Quiz Uz is an open-source, privacy-first toolkit for creating practice questions from Uzbek lesson material. It is a standalone learning component derived from the DONO AI quiz workflow; the hosted DONO AI application, user accounts, financial data and private server configuration are **not** part of this repository.
 
+## Ochiq veb-dastur / Live web app
+
+**[DONO Quiz Uz’ni brauzerda ishlatish](https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/)**. Hisob yoki o‘rnatish shart emas; matn va TXT fayldan test tuzish qurilmada bajariladi. Feedback: [GitHub Issues](https://github.com/gofurovbarkamoljon-ai/dono-quiz-uz/issues).
+
 ## Tezkor oflayn demo / One-file demo
 
 **[Oflayn HTML faylini ochish yoki yuklab olish](demo/standalone.html)**. Faylni yuklab olib brauzeringizda oching: Node.js, hisob va internet kerak emas. Bu bir faylli demo TXT va bevosita matn bilan ishlaydi. PDF uchun to‘liq Node.js demo ishlatiladi.

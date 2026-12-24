@@ -16,3 +16,9 @@ No private DONO AI data was used in the validation. No star, download, user, sch
 - Local regression suite: **11 passed, 0 failed, 0 skipped**, including a simulated UI state test covering stale test removal, file-read racing, and oversized TXT input.
 - Dependency audit again reported zero known vulnerabilities.
 - Standalone HTML regenerated. The installed headless browser executable was unavailable, so the UI test uses a simulated DOM, not a real-browser session.
+
+## Public web deployment verification — 24 December 2026
+
+- GitHub Actions Quiz tests workflow [run 2](https://github.com/gofurovbarkamoljon-ai/dono-quiz-uz/actions/runs/51634201785) completed successfully.
+- Public GitHub Pages URL: https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/.
+- A real browser generated five questions from the bundled engineering lesson. Selecting all correct answers gave 5/5 (100%); changing one to an incorrect answer gave 4/5 (80%) and showed the correct answer and source. This is functional verification, not independent adoption or a user count.
