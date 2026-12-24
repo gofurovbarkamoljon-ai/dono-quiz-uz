@@ -4,13 +4,17 @@
 
 DONO Quiz Uz is an open-source, privacy-first toolkit for creating practice questions from Uzbek lesson material. It is a standalone learning component derived from the DONO AI quiz workflow; the hosted DONO AI application, user accounts, financial data and private server configuration are **not** part of this repository.
 
+## Tezkor oflayn demo / One-file demo
+
+**[Oflayn HTML faylini ochish yoki yuklab olish](demo/standalone.html)**. Faylni yuklab olib brauzeringizda oching: Node.js, hisob va internet kerak emas. Bu bir faylli demo TXT va bevosita matn bilan ishlaydi. PDF uchun to‘liq Node.js demo ishlatiladi.
+
 ## Imkoniyatlar / Features
 
 - O‘zbek lotin va kirill yozuvi, apostrof variantlari va Unicode matn; boshqa tillardagi matn ham ishlashi mumkin.
 - Bo‘sh joyni to‘ldirish (cloze) va manbaga mos fikrni tanlash (concept).
 - Har bir javobning asl gapini va PDF sahifa raqamini ko‘rsatadi.
 - Matnli PDF faylni qurilmada o‘qish (optional PDF.js dependency); fayl serverga yuborilmaydi.
-- Takrorlanuvchi testlar uchun seed, avtomatik baholash, JSON eksport.
+- Takrorlanuvchi testlar uchun seed, avtomatik baholash, JSON va Markdown eksport (javobsiz test varag‘i, alohida javoblar va manbalar).
 - AI API kaliti, hisob, foydalanuvchi ma’lumotlari bazasi yoki sun’iy intellekt xizmati talab qilinmaydi.
 
 This is a rule-based study tool, not a generative LLM. Questions and answers are drawn from the supplied text. Teachers and students should review each question before using it for an assessment.
@@ -23,7 +27,7 @@ npm test
 npm run demo
 ```
 
-Brauzerda terminal ko‘rsatgan mahalliy manzilni oching. Matn kiriting yoki PDF/TXT fayl tanlang, testni yeching. PDF qo‘llab-quvvatlashi uchun PDF.js kutubxonasi dastlab o‘rnatilishi kerak. Keyin matn va matnli PDF bilan ishlash uchun internet yoki API talab qilinmaydi.
+Brauzerda terminal ko‘rsatgan mahalliy manzilni oching. Matn kiriting yoki PDF/TXT fayl tanlang, testni yeching. PDF qo‘llab-quvvatlashi uchun PDF.js kutubxonasi dastlab o‘rnatilishi kerak. Birinchi URL avtomatik ravishda to‘liq demoga yo‘naltiradi. Keyin matn va matnli PDF bilan ishlash uchun internet yoki API talab qilinmaydi.
 
 ### CLI
 
@@ -37,6 +41,8 @@ PDF (requires the optional `pdfjs-dist` dependency):
 
 ```bash
 node bin/dono-quiz.mjs dars.pdf --count 10 --mode concept --seed 42
+node bin/dono-quiz.mjs examples/temirbeton.txt --format questions > test.md
+node bin/dono-quiz.mjs examples/temirbeton.txt --seed 42 --format markdown > javoblar.md
 ```
 
 ### JavaScript API
@@ -69,7 +75,11 @@ Each question includes the candidate choices, zero-based correct answer index, e
 - Test more public-domain and openly licensed Uzbek texts.
 - Improve accessibility and gather voluntary feedback from educators.
 
-The project is an early-stage module. It has no claimed adoption metrics yet.
+The project is an early-stage module. It has no claimed adoption metrics yet. See [version history](CHANGELOG.md) and the [verification report](docs/verification.md) for actual changes and tests. The GitHub test workflow is intended to keep regressions visible; all test results should be read from actual test runs.
+
+## O‘qituvchi uchun / For teachers
+
+[O‘qituvchilar uchun amaliy qo‘llanma](docs/teacher-guide.md) testni tekshirish, tarqatish va fikr-mulohaza yuborishni tushuntiradi.
 
 ## Contributing
 

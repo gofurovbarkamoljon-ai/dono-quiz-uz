@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="uz" data-standalone="yes"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DONO Quiz Uz</title><style>:root{color-scheme:dark;font:17px/1.6 system-ui,sans-serif;background:#0e1220;color:#f4f6ff}*{box-sizing:border-box}body{margin:0}main{max-width:920px;margin:auto;padding:24px}header{display:flex;gap:16px;align-items:center;padding:22px 0 30px}.mark{background:linear-gradient(135deg,#6956ef,#20ae94);border-radius:16px;width:66px;height:66px;display:grid;place-items:center;font-size:2.1rem;font-weight:900;flex-shrink:0}.eyebrow{font-size:.75rem;font-weight:800;color:#a9a0ff;letter-spacing:.1em;margin:0}h1{font-size:clamp(1.9rem,5vw,3.1rem);line-height:1.1;margin:5px 0}h2{font-size:1.25rem;margin-top:0}.sub{color:#bbc5d9;margin:5px 0}.panel{background:#191f31;border:1px solid #36405b;border-radius:18px;padding:clamp(16px,3vw,28px);margin-bottom:22px}label{display:grid;gap:5px;font-weight:650}textarea,select,input{font:inherit;color:#edf2ff;background:#101522;border:1px solid #465271;border-radius:9px;padding:10px;width:100%}input[type=radio]{width:auto}textarea{resize:vertical}.controls{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.controls label{flex:1;min-width:140px}button{font:inherit;font-weight:700;border:0;background:#7864ee;color:white;padding:10px 17px;border-radius:10px;cursor:pointer;margin:5px 0}.secondary{background:#29334d}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b5a5ff;outline-offset:3px}fieldset{border:1px solid #414c67;border-radius:12px;margin:15px 0;padding:12px}fieldset label{display:flex;align-items:center;gap:7px;padding:6px;font-weight:500}legend{font-weight:800}footer{font-size:.85rem;color:#a8b3c9}.correct{color:#7be5ae}.incorrect{color:#ffc1aa}#result{font-weight:750;font-size:1.2rem}#status{color:#b6b1ff}[hidden]{display:none}@media(max-width:550px){main{padding:15px}.mark{width:48px;height:48px;font-size:1.6rem}header{align-items:flex-start}}
+</style></head>
+<body><main><header><div class="mark">D</div><div><p class="eyebrow">OCHIQ KODLI TA’LIM MODULI</p><h1>DONO Quiz Uz</h1><p class="sub">Matn va PDF’dan manbali testlar. Ma’lumotlar qurilmangizda qoladi.</p></div></header>
+<section class="panel"><h2>1. Dars materialini kiriting</h2><p class="sub" id="standaloneNotice" hidden>Bu bir faylli oflayn versiya matn va TXT uchun. PDF import uchun to‘liq versiyani ishlating.</p><label>Dars matni<textarea id="lesson" rows="9" placeholder="Kamida bir necha to‘liq gap kiriting..."></textarea></label>
+<div class="controls"><label>TXT yoki PDF fayl<input type="file" id="file" accept=".txt,.pdf,application/pdf,text/plain"></label><label>Savollar soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><button id="generate">Test tuzish</button> <button id="example" class="secondary">Namunaviy dars</button></section>
+<section class="panel" id="quiz" hidden><h2>2. Testni yeching</h2><form id="answers"></form><div id="result" role="status" aria-live="polite"></div><div class="controls"><button id="download" class="secondary">JSON eksport</button><button id="questions" class="secondary">Test varag‘i (Markdown)</button><button id="key" class="secondary">Javoblar bilan (Markdown)</button></div></section>
+<footer>MIT litsenziyasi · PDF.js ixtiyoriy kutubxona · Savollarni o‘qituvchi tekshirishi tavsiya etiladi.</footer></main><script type="module">/**
+ * DONO Quiz Uz. Source-grounded, local multiple-choice quiz generation.
+ * No AI service, account, network request, or student data storage is required.
+ */
+const MAX_TEXT = 150_000;
+const TOKEN = /[\p{L}\p{M}]+(?:[‘’ʻʼ'-][\p{L}\p{M}]+)*/gu;
+const STOP = new Set(
+  ('bilan kerak uchun yoki hamda orqali bo\'ladi bo\'lib hisoblanadi qilib uning bunda qanday bo\'lgan bo\'yicha ular haqida mumkin ushbu kabi tomonidan orqali mazkur esa bo\'lsa barcha ancha juda o\'sha shunda bunda shuning ' +
+  'билан керак учун ёки ҳамда орқали бўлади бўлиб ҳисобланади қилиб унинг бунда қандай бўлган бўйича улар ҳақида мумкин ушбу каби томонидан мазкур барча ' +
+  'that from this with which their about these those therefore because would should also').split(' ').map(normalize)
+);
+function normalize(word) {
+  return word.normalize('NFC').toLocaleLowerCase('uz').replace(/[‘’ʻʼ]/g, "'");
+}
+function tokens(text) {
+  return Array.from(text.matchAll(TOKEN), m => ({ word: m[0], key: normalize(m[0]), start: m.index, end: m.index + m[0].length }));
+}
+function wordScript(word) { return /\p{Script=Cyrillic}/u.test(word) ? 'cyrl' : /\p{Script=Latin}/u.test(word) ? 'latn' : 'other'; }
+function suffix(word) {
+  const k = normalize(word);
+  return ['larining','lariga','lardan','larda','larni','ning','lari','lar','dan','ga','da','ni','lik','ning','нинг','лари','лар','дан','га','да','ни','лик'].find(ending => k.length > ending.length + 2 && k.endsWith(ending)) || '';
+}
+function good(token) {
+  return token.word.length >= 4 && token.word.length <= 40 && !STOP.has(token.key);
+}
+function rngFrom(seed) {
+  if (seed === undefined) return Math.random;
+  if (!Number.isInteger(seed)) throw new TypeError('seed must be an integer');
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(items, random) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+function normalizePages(input) {
+  const pages = typeof input === 'string' ? [{ text: input }] : input;
+  if (!Array.isArray(pages)) throw new TypeError('Expected text or [{page, text}]');
+  if (pages.length > 400) throw new RangeError('At most 400 pages');
+  let total = 0;
+  return pages.map(p => {
+    if (!p || typeof p.text !== 'string') throw new TypeError('Each page must contain text');
+    if (p.page !== undefined && (!Number.isInteger(p.page) || p.page < 1)) throw new TypeError('Invalid page number');
+    total += p.text.length;
+    if (total > MAX_TEXT) throw new RangeError('Text exceeds 150,000 characters');
+    return { page: p.page ?? null, text: p.text };
+  });
+}
+/**
+ * @param {string|Array<{page?:number,text:string}>} input
+ * @param {{count?:number,mode?:'cloze'|'concept',seed?:number}} options
+ * @returns {Array<{id:number,question:string,choices:string[],answerIndex:number,answer:string,source:{text:string,page:number|null}}>}
+ *
+ * Concept mode asks which sentence appears in the source. It is NOT an LLM
+ * or a factual verifier. Generated quizzes should be reviewed by a teacher.
+ */
+function generateQuiz(input, { count = 5, mode = 'cloze', seed } = {}) {
+  if (!Number.isInteger(count) || count < 1 || count > 50) throw new RangeError('count must be 1–50');
+  if (!['cloze', 'concept'].includes(mode)) throw new TypeError('Unsupported quiz mode');
+  const pages = normalizePages(input), random = rngFrom(seed);
+  const pool = new Map();
+  const candidates = [];
+  for (const p of pages) {
+    for (const token of tokens(p.text)) if (good(token) && !pool.has(token.key)) pool.set(token.key, token);
+    for (const raw of p.text.split(/(?<=[.!?])\s+|\n+/u)) {
+      const text = raw.trim();
+      if (text.length >= 18 && text.length <= 350 && !/https?:\/\/|www\.|_{3,}|\?$/.test(text) && tokens(text).length >= 4) {
+        candidates.push({ text, page: p.page });
+      }
+    }
+  }
+  const result = [], usedAnswers = new Set(), seenSentences = new Set();
+  for (const s of shuffle(candidates, random)) {
+    const sentenceKey = normalize(s.text);
+    if (seenSentences.has(sentenceKey)) continue;
+    const words = tokens(s.text);
+    const sentenceKeys = new Set(words.map(t => t.key));
+    const counts = new Map();
+    for (const token of words) counts.set(token.key, (counts.get(token.key) || 0) + 1);
+    const answerCandidates = shuffle(words.filter(t => good(t) && counts.get(t.key) === 1 && !usedAnswers.has(t.key)), random)
+      .sort((a, b) => Math.min(b.word.length, 12) - Math.min(a.word.length, 12));
+    for (const a of answerCandidates) {
+      const distractors = shuffle([...pool.values()].filter(w => !sentenceKeys.has(w.key) && wordScript(w.word) === wordScript(a.word)), random)
+        .sort((x, y) => { const score = w => (suffix(w.word) === suffix(a.word) ? 0 : 3) + Math.abs(w.word.length - a.word.length); return score(x) - score(y); }).slice(0, 3);
+      if (distractors.length < 2) continue;
+      const blank = s.text.slice(0, a.start) + '_____' + s.text.slice(a.end);
+      const replacements = distractors.map(w => w.word);
+      const answer = mode === 'cloze' ? a.word : s.text;
+      const wrong = mode === 'cloze' ? replacements : replacements.map(w => s.text.slice(0, a.start) + w + s.text.slice(a.end));
+      // Concept distractors cannot be other exact statements found in the supplied text.
+      const valid = mode === 'concept' ? wrong.filter(w => !candidates.some(x => normalize(x.text) === normalize(w))) : wrong;
+      if (valid.length < 2) continue;
+      const choices = shuffle([answer, ...valid], random);
+      result.push({
+        id: result.length + 1,
+        question: mode === 'cloze' ? blank : 'Dars matniga ko‘ra qaysi fikr to‘g‘ri?',
+        choices, answerIndex: choices.indexOf(answer), answer,
+        source: { text: s.text, page: s.page },
+      });
+      seenSentences.add(sentenceKey);
+      usedAnswers.add(a.key);
+      break;
+    }
+    if (result.length === count) break;
+  }
+  return result;
+}
+/** Answers are zero-based choice indexes, one per question (null for skipped). */
+function gradeQuiz(quiz, answers) {
+  if (!Array.isArray(quiz) || !Array.isArray(answers)) throw new TypeError('Expected quiz and answers arrays');
+  const items = quiz.map((q, i) => ({ id: q.id, correct: Number.isInteger(answers[i]) && answers[i] === q.answerIndex, answer: q.answer, source: q.source }));
+  const score = items.filter(i => i.correct).length;
+  return { score, total: items.length, percentage: items.length ? Math.round(100 * score / items.length) : 0, items };
+}
+
+/** Plain Markdown is easy for teachers to print or paste into a document. */
+function formatQuizMarkdown(quiz, { includeAnswers = true } = {}) {
+  if (!Array.isArray(quiz)) throw new TypeError('Expected quiz array');
+  const safe = v => String(v ?? '').replace(/\r?\n/g, ' ').replace(/[\\`*_{}<>#|]/g, '\\$&');
+  const questions = quiz.map((q,i) => [
+    '### '+(i+1)+'. '+safe(q.question)+(q.source?.page ? ' (sahifa '+q.source.page+')' : ''),
+    ...q.choices.map((choice,j)=>'- '+String.fromCharCode(65+j)+') '+safe(choice))
+  ].join('\n')).join('\n\n');
+  const answers = quiz.map((q,i)=> (i+1)+'. '+String.fromCharCode(65+q.answerIndex)+') '+safe(q.answer)+' — Manba: '+safe(q.source?.text)).join('\n');
+  return '# DONO Quiz Uz — test\n\n'+questions+(includeAnswers?'\n\n## Javoblar va manbalar\n\n'+answers:'')+'\n';
+}
+
+/** Adapter for PDF.js 4.x: extracts only embedded text, locally. */
+function pdfText(items) {
+  const rows = [];
+  let line = '', previous = null;
+  for (const item of items) {
+    if (typeof item?.str !== 'string') continue;
+    const pos = Array.isArray(item.transform) || ArrayBuffer.isView(item.transform) ? item.transform : null;
+    if (previous?.pos && pos && Math.abs(pos[5] - previous.pos[5]) > Math.max(2, (item.height || 0) * 0.55) && line) {
+      rows.push(line); line = '';
+    }
+    if (line && !line.endsWith(' ') && !/^[\s,.;:!?]/.test(item.str) && previous?.pos && pos && pos[4] > previous.pos[4] + (previous.width || 0) + 1) line += ' ';
+    line += item.str;
+    if (item.hasEOL) { rows.push(line); line = ''; }
+    previous = { pos, width: item.width };
+  }
+  if (line) rows.push(line);
+  return rows.map(s => s.trim()).filter(s => s && !/^\d{1,4}$/.test(s)).join('\n').replace(/(\p{L})-\n(\p{Ll})/gu, '$1$2').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Inject a PDF.js module and PDF bytes. Browser callers can supply the
+ * locally installed library and worker. Encrypted PDFs are not bypassed.
+ */
+async function extractPdfPages(pdfjs, bytes, { maxPages = 400, maxChars = 150_000, onProgress = () => {} } = {}) {
+  if (!pdfjs || typeof pdfjs.getDocument !== 'function') throw new TypeError('PDF.js module required');
+  if (!(bytes instanceof Uint8Array)) throw new TypeError('PDF bytes must be a Uint8Array');
+  if (bytes.byteLength > 60 * 1024 * 1024) throw new RangeError('PDF exceeds 60 MiB');
+  if (!Number.isInteger(maxPages) || maxPages < 1 || maxPages > 400 || !Number.isInteger(maxChars) || maxChars < 1 || maxChars > 150_000) throw new RangeError('Invalid extraction limits');
+  const job = pdfjs.getDocument({ data: bytes, isEvalSupported: false, useSystemFonts: true });
+  const pages = [];
+  let total = 0, skippedTextless = 0, truncated = false;
+  try {
+    const doc = await job.promise;
+    for (let i = 1; i <= doc.numPages; i++) {
+      if (i > maxPages || total >= maxChars) { truncated = true; break; }
+      onProgress({ page: i, total: doc.numPages });
+      const page = await doc.getPage(i);
+      try {
+        let text = pdfText((await page.getTextContent()).items);
+        if (!text.trim()) { skippedTextless++; continue; }
+        if (total + text.length > maxChars) { text = text.slice(0, maxChars - total); truncated = true; }
+        pages.push({ page: i, text });
+        total += text.length;
+      } finally { page.cleanup?.(); }
+    }
+    return { pages, skippedTextless, truncated, totalChars: total };
+  } finally { await job.destroy(); }
+}
+
+/** Node convenience API. Install optional pdfjs-dist before using PDF import. */
+async function readPdf(bytes, options) {
+  let pdfjs;
+  try { pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs'); }
+  catch { throw new Error('PDF support requires pdfjs-dist. Run npm install (or npm install pdfjs-dist@4.10.38).'); }
+  return extractPdfPages(pdfjs, bytes, options);
+}
+
+
+
+const $ = id => document.getElementById(id);
+let pages = null, quiz = [], activeUrl = null;
+const standalone = location.protocol === 'file:' || document.documentElement.dataset.standalone === 'yes';
+if(standalone){$('file').accept='.txt,text/plain';$('standaloneNotice').hidden=false;}
+const example = 'Temirbeton konstruksiya beton va armaturadan tashkil topadi. Beton siqilish kuchlarini yaxshi qabul qiladi. Poydevor inshoot yuklarini gruntga uzatadi. Armatura cho‘zilish kuchlarini qabul qiladi. Ko‘prik tayanchlari oraliq konstruksiyasidan keladigan yuklarni qabul qiladi. Suv o‘tkazgich inshooti yo‘l ko‘tarmasi ostidan suv o‘tkazadi.';
+$('example').onclick = () => { $('lesson').value = example; pages = null; $('status').textContent = 'Namuna yuklandi.'; };
+$('lesson').addEventListener('input', () => { pages = null; });
+$('file').addEventListener('change', async () => {
+  const file = $('file').files[0];
+  if (!file) return;
+  $('generate').disabled = true;
+  $('status').textContent = 'Fayl o‘qilmoqda…';
+  try {
+    if (file.name.toLowerCase().endsWith('.pdf')) {
+      if(standalone)throw new Error('Bir faylli versiyada PDF import qo‘llanmaydi. TXT yoki matn kiriting.');
+      if(file.size > 60*1024*1024)throw new Error('PDF 60 MiB dan kichik bo‘lishi kerak.');
+      const pdfjs = await import('../node_modules/pdfjs-dist/build/pdf.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL('../node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
+      const result = await extractPdfPages(pdfjs, new Uint8Array(await file.arrayBuffer()), { onProgress: p => $('status').textContent = p.page + ' / ' + p.total + ' sahifa' });
+      pages = result.pages; $('lesson').value = pages.map(p => p.text).join('\n\n');
+      $('status').textContent = pages.length ? pages.length + ' sahifa o‘qildi. ' + (result.skippedTextless ? result.skippedTextless + ' sahifada matn yo‘q. ' : '') + (result.truncated?'Limitgacha o‘qildi.':'') : 'Matn topilmadi. Skan PDF uchun avval OCR kerak.';
+    } else {
+      if (file.size > 1_000_000) throw new Error('TXT fayl juda katta.');
+      pages = null; $('lesson').value = await file.text(); $('status').textContent = 'Matn yuklandi.';
+    }
+  } catch (e) { pages = null; $('status').textContent = e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')) ? e.message : e.name === 'PasswordException' ? 'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.' : 'Fayl o‘qilmadi. PDF.js o‘rnatilganini tekshiring yoki matn kiriting.'; }
+  finally { $('generate').disabled = false; }
+});
+$('generate').onclick = () => {
+  try {
+    quiz = generateQuiz(pages || $('lesson').value, { count: Number($('count').value), mode: $('mode').value });
+    $('status').textContent = quiz.length ? quiz.length + ' ta savol tayyor.' : 'Matn yoki turli so‘zlar yetarli emas. Yana bir necha gap kiriting.';
+    $('quiz').hidden = quiz.length === 0; $('answers').replaceChildren(); $('result').textContent = '';
+    for (const q of quiz) {
+      const field = document.createElement('fieldset'), legend = document.createElement('legend');
+      legend.textContent = q.id + '. ' + q.question + (q.source.page ? ' (' + q.source.page + '-sahifa)' : '');
+      field.append(legend);
+      q.choices.forEach((choice, i) => { const label = document.createElement('label'), radio = document.createElement('input'); radio.type = 'radio'; radio.name = 'q'+q.id; radio.value = String(i); label.append(radio, document.createTextNode(choice)); field.append(label); });
+      const feedback = document.createElement('p'); feedback.dataset.feedback = String(q.id); field.append(feedback); $('answers').append(field);
+    }
+    if (quiz.length) { const button = document.createElement('button'); button.type = 'submit'; button.textContent = 'Javoblarni tekshirish'; $('answers').append(button); }
+  } catch (e) { $('status').textContent = e.message; $('quiz').hidden = true; }
+};
+$('answers').onsubmit = event => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  const grade = gradeQuiz(quiz, quiz.map(q => data.has('q'+q.id) ? Number(data.get('q'+q.id)) : null));
+  $('result').textContent = 'Natija: ' + grade.score + ' / ' + grade.total + ' (' + grade.percentage + '%)';
+  grade.items.forEach((item,i) => {const node = $('answers').querySelector('[data-feedback="'+quiz[i].id+'"]'); node.className=item.correct?'correct':'incorrect'; node.textContent=(item.correct?'To‘g‘ri! ':'To‘g‘ri javob: '+item.answer+'. ')+'Manba: '+item.source.text;});
+};
+function saveOutput(text,mime,name){
+  if(activeUrl)URL.revokeObjectURL(activeUrl);
+  activeUrl=URL.createObjectURL(new Blob([text],{type:mime}));
+  const a=document.createElement('a');a.href=activeUrl;a.download=name;a.click();
+}
+$('download').onclick = () => saveOutput(JSON.stringify(quiz,null,2),'application/json','dono-quiz.json');
+$('questions').onclick = () => saveOutput(formatQuizMarkdown(quiz,{includeAnswers:false}),'text/markdown;charset=utf-8','dono-test.md');
+$('key').onclick = () => saveOutput(formatQuizMarkdown(quiz),'text/markdown;charset=utf-8','dono-test-javoblar.md');
+</script></body></html>

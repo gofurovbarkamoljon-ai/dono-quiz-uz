@@ -1,7 +1,9 @@
-import { generateQuiz, gradeQuiz } from '../src/quiz.mjs';
+import { generateQuiz, gradeQuiz, formatQuizMarkdown } from '../src/quiz.mjs';
 import { extractPdfPages } from '../src/pdf.mjs';
 const $ = id => document.getElementById(id);
 let pages = null, quiz = [], activeUrl = null;
+const standalone = location.protocol === 'file:' || document.documentElement.dataset.standalone === 'yes';
+if(standalone){$('file').accept='.txt,text/plain';$('standaloneNotice').hidden=false;}
 const example = 'Temirbeton konstruksiya beton va armaturadan tashkil topadi. Beton siqilish kuchlarini yaxshi qabul qiladi. Poydevor inshoot yuklarini gruntga uzatadi. Armatura cho‘zilish kuchlarini qabul qiladi. Ko‘prik tayanchlari oraliq konstruksiyasidan keladigan yuklarni qabul qiladi. Suv o‘tkazgich inshooti yo‘l ko‘tarmasi ostidan suv o‘tkazadi.';
 $('example').onclick = () => { $('lesson').value = example; pages = null; $('status').textContent = 'Namuna yuklandi.'; };
 $('lesson').addEventListener('input', () => { pages = null; });
@@ -12,6 +14,8 @@ $('file').addEventListener('change', async () => {
   $('status').textContent = 'Fayl o‘qilmoqda…';
   try {
     if (file.name.toLowerCase().endsWith('.pdf')) {
+      if(standalone)throw new Error('Bir faylli versiyada PDF import qo‘llanmaydi. TXT yoki matn kiriting.');
+      if(file.size > 60*1024*1024)throw new Error('PDF 60 MiB dan kichik bo‘lishi kerak.');
       const pdfjs = await import('../node_modules/pdfjs-dist/build/pdf.mjs');
       pdfjs.GlobalWorkerOptions.workerSrc = new URL('../node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
       const result = await extractPdfPages(pdfjs, new Uint8Array(await file.arrayBuffer()), { onProgress: p => $('status').textContent = p.page + ' / ' + p.total + ' sahifa' });
@@ -21,7 +25,7 @@ $('file').addEventListener('change', async () => {
       if (file.size > 1_000_000) throw new Error('TXT fayl juda katta.');
       pages = null; $('lesson').value = await file.text(); $('status').textContent = 'Matn yuklandi.';
     }
-  } catch (e) { pages = null; $('status').textContent = 'Fayl o‘qilmadi. PDF uchun npm install orqali PDF.js o‘rnating yoki matn kiriting.'; }
+  } catch (e) { pages = null; $('status').textContent = e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')) ? e.message : e.name === 'PasswordException' ? 'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.' : 'Fayl o‘qilmadi. PDF.js o‘rnatilganini tekshiring yoki matn kiriting.'; }
   finally { $('generate').disabled = false; }
 });
 $('generate').onclick = () => {
@@ -46,8 +50,11 @@ $('answers').onsubmit = event => {
   $('result').textContent = 'Natija: ' + grade.score + ' / ' + grade.total + ' (' + grade.percentage + '%)';
   grade.items.forEach((item,i) => {const node = $('answers').querySelector('[data-feedback="'+quiz[i].id+'"]'); node.className=item.correct?'correct':'incorrect'; node.textContent=(item.correct?'To‘g‘ri! ':'To‘g‘ri javob: '+item.answer+'. ')+'Manba: '+item.source.text;});
 };
-$('download').onclick = () => {
-  if (activeUrl) URL.revokeObjectURL(activeUrl);
-  activeUrl = URL.createObjectURL(new Blob([JSON.stringify(quiz,null,2)],{type:'application/json'}));
-  const a=document.createElement('a'); a.href=activeUrl; a.download='dono-quiz.json'; a.click();
-};
+function saveOutput(text,mime,name){
+  if(activeUrl)URL.revokeObjectURL(activeUrl);
+  activeUrl=URL.createObjectURL(new Blob([text],{type:mime}));
+  const a=document.createElement('a');a.href=activeUrl;a.download=name;a.click();
+}
+$('download').onclick = () => saveOutput(JSON.stringify(quiz,null,2),'application/json','dono-quiz.json');
+$('questions').onclick = () => saveOutput(formatQuizMarkdown(quiz,{includeAnswers:false}),'text/markdown;charset=utf-8','dono-test.md');
+$('key').onclick = () => saveOutput(formatQuizMarkdown(quiz),'text/markdown;charset=utf-8','dono-test-javoblar.md');

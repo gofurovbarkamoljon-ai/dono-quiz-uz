@@ -1,13 +1,34 @@
 {
   "name": "dono-quiz-uz",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Privacy-first Uzbek quiz generator from lesson text and text-layer PDFs.",
   "type": "module",
   "license": "MIT",
-  "engines": {"node": ">=20"},
-  "bin": {"dono-quiz": "./bin/dono-quiz.mjs"},
-  "exports": {".": "./src/quiz.mjs", "./pdf": "./src/pdf.mjs"},
-  "scripts": {"test": "node --test", "demo": "node demo/server.mjs", "quiz": "node bin/dono-quiz.mjs"},
-  "optionalDependencies": {"pdfjs-dist": "4.10.38"},
-  "keywords": ["uzbek", "education", "quiz", "pdf", "offline", "uzbek-language"]
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "dono-quiz": "./bin/dono-quiz.mjs"
+  },
+  "exports": {
+    ".": "./src/quiz.mjs",
+    "./pdf": "./src/pdf.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node demo/server.mjs",
+    "quiz": "node bin/dono-quiz.mjs",
+    "build:standalone": "node scripts/build-standalone.mjs"
+  },
+  "optionalDependencies": {
+    "pdfjs-dist": "4.10.38"
+  },
+  "keywords": [
+    "uzbek",
+    "education",
+    "quiz",
+    "pdf",
+    "offline",
+    "uzbek-language"
+  ]
 }

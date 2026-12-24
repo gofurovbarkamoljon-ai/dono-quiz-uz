@@ -15,6 +15,11 @@ function normalize(word) {
 function tokens(text) {
   return Array.from(text.matchAll(TOKEN), m => ({ word: m[0], key: normalize(m[0]), start: m.index, end: m.index + m[0].length }));
 }
+function wordScript(word) { return /\p{Script=Cyrillic}/u.test(word) ? 'cyrl' : /\p{Script=Latin}/u.test(word) ? 'latn' : 'other'; }
+function suffix(word) {
+  const k = normalize(word);
+  return ['larining','lariga','lardan','larda','larni','ning','lari','lar','dan','ga','da','ni','lik','ning','нинг','лари','лар','дан','га','да','ни','лик'].find(ending => k.length > ending.length + 2 && k.endsWith(ending)) || '';
+}
 function good(token) {
   return token.word.length >= 4 && token.word.length <= 40 && !STOP.has(token.key);
 }
@@ -84,8 +89,8 @@ export function generateQuiz(input, { count = 5, mode = 'cloze', seed } = {}) {
     const answerCandidates = shuffle(words.filter(t => good(t) && counts.get(t.key) === 1 && !usedAnswers.has(t.key)), random)
       .sort((a, b) => Math.min(b.word.length, 12) - Math.min(a.word.length, 12));
     for (const a of answerCandidates) {
-      const distractors = shuffle([...pool.values()].filter(w => !sentenceKeys.has(w.key)), random)
-        .sort((x, y) => Math.abs(x.word.length - a.word.length) - Math.abs(y.word.length - a.word.length)).slice(0, 3);
+      const distractors = shuffle([...pool.values()].filter(w => !sentenceKeys.has(w.key) && wordScript(w.word) === wordScript(a.word)), random)
+        .sort((x, y) => { const score = w => (suffix(w.word) === suffix(a.word) ? 0 : 3) + Math.abs(w.word.length - a.word.length); return score(x) - score(y); }).slice(0, 3);
       if (distractors.length < 2) continue;
       const blank = s.text.slice(0, a.start) + '_____' + s.text.slice(a.end);
       const replacements = distractors.map(w => w.word);
@@ -115,4 +120,16 @@ export function gradeQuiz(quiz, answers) {
   const items = quiz.map((q, i) => ({ id: q.id, correct: Number.isInteger(answers[i]) && answers[i] === q.answerIndex, answer: q.answer, source: q.source }));
   const score = items.filter(i => i.correct).length;
   return { score, total: items.length, percentage: items.length ? Math.round(100 * score / items.length) : 0, items };
+}
+
+/** Plain Markdown is easy for teachers to print or paste into a document. */
+export function formatQuizMarkdown(quiz, { includeAnswers = true } = {}) {
+  if (!Array.isArray(quiz)) throw new TypeError('Expected quiz array');
+  const safe = v => String(v ?? '').replace(/\r?\n/g, ' ').replace(/[\\`*_{}<>#|]/g, '\\$&');
+  const questions = quiz.map((q,i) => [
+    '### '+(i+1)+'. '+safe(q.question)+(q.source?.page ? ' (sahifa '+q.source.page+')' : ''),
+    ...q.choices.map((choice,j)=>'- '+String.fromCharCode(65+j)+') '+safe(choice))
+  ].join('\n')).join('\n\n');
+  const answers = quiz.map((q,i)=> (i+1)+'. '+String.fromCharCode(65+q.answerIndex)+') '+safe(q.answer)+' — Manba: '+safe(q.source?.text)).join('\n');
+  return '# DONO Quiz Uz — test\n\n'+questions+(includeAnswers?'\n\n## Javoblar va manbalar\n\n'+answers:'')+'\n';
 }

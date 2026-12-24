@@ -1,0 +1,23 @@
+# O‘qituvchi uchun qo‘llanma
+
+## Amaliy ishlatish
+
+1. Bir mavzuga oid o‘zingiz yozgan yoki foydalanishga ruxsat berilgan 5–15 ta aniq jumla tayyorlang.
+2. Oflayn matnli versiyada matnni kiriting yoki TXT faylni tanlang. To‘liq demo matn qatlamiga ega PDF fayllardan ham savollar tuzadi.
+3. **Bo‘sh joyni to‘ldirish** kalit so‘zlarni eslashga, **Manbaga mos fikr** esa asl fikrni tanishga yordam beradi.
+4. Har bir savol, variant va javobni dars manbasi bilan solishtirib tekshiring. Noto‘g‘ri variantlarning o‘zi ham grammatik yoki mazmunan g‘alati bo‘lishi mumkin.
+5. “Test varag‘i” orqali javob kalitisiz Markdown, “Javoblar bilan” orqali o‘qituvchi nusxasini yuklab oling. Markdown faylini matn muharririda tahrirlash mumkin.
+
+## Maxfiylik
+
+Fayllar mahalliy qurilmada o‘qiladi. Sinov uchun shaxsiy ism, baho, parol yoki yopiq hujjat kerak emas. Xato haqida GitHub’da xabar yuborsangiz, o‘zingiz yozgan kichik misoldan foydalaning.
+
+## Sinovchilar uchun savollar
+
+- Matn va fayldan test tuzish oson bo‘ldimi?
+- To‘g‘ri javob darsdagi jumlaga mos keldimi?
+- Noto‘g‘ri javoblar juda oson yoki chalkash emasmi?
+- Lotin va kirill yozuvlari yaxshi ko‘rindimi?
+- Qaysi eksport formati darsda ko‘proq yordam beradi?
+
+Bu savollar haqiqiy, ixtiyoriy fikr-mulohazalarni yig‘ish uchun. Hech qanday foydalanuvchi soni yoki baho o‘ylab topilmaydi.

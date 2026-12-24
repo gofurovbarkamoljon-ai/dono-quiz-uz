@@ -1,0 +1,21 @@
+name: Quiz tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify PDF dependency was installed
+        run: node --input-type=module -e "await import('pdfjs-dist/legacy/build/pdf.mjs')"
+      - run: npm run build:standalone
+      - run: npm test
+      - name: Verify generated HTML is up to date
+        run: git diff --exit-code -- index.html demo/standalone.html
