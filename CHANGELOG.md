@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 — 2026-12-25
+
+- Direct local DOCX input on the quiz and flashcard page with a synthetic Word sample.
+- Reuse bounded ZIP/XML text extraction, reject unsupported formats and preserve source text without fabricated page numbers.
+- Preserve the downloaded one-file TXT-only behavior and PDF provenance; test stale reads and import limits.
+
 ## 0.8.0 — 2026-12-25
 
 - Direct local PDF/DOCX import for slides, referat, independent work and lesson plans using existing same-origin modules.

@@ -15,10 +15,10 @@
 
 .tool-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;background:#191f31;border:1px solid #36405b;border-radius:12px;margin-bottom:20px}.tool-links a{color:#d5d0ff;font-weight:750;text-decoration:underline;overflow-wrap:anywhere}.tool-links a:focus-visible{outline:3px solid #b5a5ff;outline-offset:4px}
 </style></head>
-<body><main><header><div class="mark">D</div><div><p class="eyebrow">OCHIQ KODLI TA’LIM MODULI</p><h1>DONO Quiz Uz</h1><p class="sub">Matn va PDF’dan manbali testlar va o‘quv kartochkalari. Ma’lumotlar qurilmangizda qoladi.</p></div></header>
+<body><main><header><div class="mark">D</div><div><p class="eyebrow">OCHIQ KODLI TA’LIM MODULI</p><h1>DONO Quiz Uz</h1><p class="sub">Matn, PDF va Word’dan manbali testlar va o‘quv kartochkalari. Ma’lumotlar qurilmangizda qoladi.</p></div></header>
 <nav class="tool-links" aria-label="Qo‘shimcha ta’lim vositalari"><a id="studyTools" href="https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/study/index.html">📄 Slayd, referat, mustaqil ish va dars rejasi</a><a id="convertTools" href="https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/conversion/index.html">↔ PDF va Word (matn)</a><span class="sub">Hujjat, taqdimot va matn konvertori alohida vositalarda ochiladi.</span></nav>
-<section class="panel"><h2>1. Dars materialini kiriting</h2><p class="sub" id="standaloneNotice" hidden>Bu yuklab olingan bitta HTML fayli matn va TXT uchun. PDF import uchun onlayn DONO Quiz Uz yoki mahalliy to‘liq versiyani ishlating.</p><label>Dars matni<textarea id="lesson" rows="9" placeholder="Kamida bir necha to‘liq gap kiriting..."></textarea></label>
-<div class="controls"><label><span id="fileLabel">TXT yoki PDF fayl</span><input type="file" id="file" accept=".txt,.pdf,application/pdf,text/plain"></label><label>Savol / kartochka soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><button id="generate">Test tuzish</button> <button id="makeCards" class="secondary">Kartochkalar tuzish</button> <button id="example" class="secondary">Namunaviy dars</button> <button id="examplePdf" class="secondary" hidden>Namunaviy PDF</button><p class="sub">PDF ichida matn qatlami bo‘lishi kerak; skanerlangan sahifalar uchun OCR kerak. PDF.js saytning o‘zidan yuklanadi, fayl serverga yuborilmaydi.</p></section>
+<section class="panel"><h2>1. Dars materialini kiriting</h2><p class="sub" id="standaloneNotice" hidden>Bu yuklab olingan bitta HTML fayli matn va TXT uchun. PDF yoki DOCX import uchun onlayn DONO Quiz Uz yoki mahalliy to‘liq versiyani ishlating.</p><label>Dars matni<textarea id="lesson" rows="9" placeholder="Kamida bir necha to‘liq gap kiriting..."></textarea></label>
+<div class="controls"><label><span id="fileLabel">TXT, PDF yoki DOCX fayl</span><input type="file" id="file" accept=".txt,.pdf,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><label>Savol / kartochka soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><button id="generate">Test tuzish</button> <button id="makeCards" class="secondary">Kartochkalar tuzish</button> <button id="example" class="secondary">Namunaviy dars</button> <button id="examplePdf" class="secondary" hidden>Namunaviy PDF</button> <button id="exampleDocx" class="secondary" hidden>Namunaviy Word</button><p class="sub">PDF ichida matn qatlami bo‘lishi kerak; skanerlangan sahifalar uchun OCR kerak. Word (DOCX) asosiy matni olinadi, asl maket va sahifa raqamlari tiklanmaydi; .doc va .docm qo‘llanmaydi. Fayllar serverga yuborilmaydi.</p></section>
 <section class="panel" id="quiz" hidden><h2>2. Testni yeching</h2><form id="answers"></form><div id="result" role="status" aria-live="polite"></div><p class="sub" id="practiceProgress" role="status" aria-live="polite"></p><div class="controls"><button type="button" id="retryMistakes" hidden>Xato / javobsiz savollarni qayta mashq qilish</button><button type="button" id="restartPractice" class="secondary">Hammasini qayta boshlash</button></div><p class="sub">Mashq natijasi faqat shu ochiq sahifada turadi. Eksport va chop etish to‘liq test uchun.</p><div class="controls"><button id="download" class="secondary">JSON eksport</button><button id="questions" class="secondary">Test varag‘i (Markdown)</button><button id="key" class="secondary">Javoblar bilan (Markdown)</button></div><div class="controls"><button type="button" id="editTeacher" class="secondary" aria-controls="teacherEditor" aria-expanded="false">O‘qituvchi: savollarni tahrirlash</button><button type="button" id="printWorksheet" class="secondary">Test varag‘ini chop etish</button><button type="button" id="printKey" class="secondary">Alohida javoblar kalitini chop etish</button></div></section>
 <section class="panel" id="teacherEditor" hidden aria-labelledby="teacherHeading"><h2 id="teacherHeading">O‘qituvchi tahriri</h2><p class="sub">Savol, variant va to‘g‘ri javobni tekshiring. Tahrir asl manba gapini o‘zgartirmaydi; yangi mazmun uchun o‘qituvchi javobgar. Saqlash mashq natijalarini tozalaydi.</p><form id="teacherForm"><div id="teacherQuestions"></div><p id="teacherStatus" role="status" aria-live="polite"></p><button type="submit">Tahrirlarni saqlash</button> <button type="button" id="cancelTeacher" class="secondary">Bekor qilish</button></form></section>
 <section id="printArea" aria-hidden="true"><pre id="printText"></pre></section>
@@ -298,14 +298,20 @@ async function readPdf(bytes, options) {
   return extractPdfPages(pdfjs, bytes, options);
 }
 
-/** Locate already-vendored PDF.js files on either Pages root or demo route. */
-function pdfModuleUrls(appUrl) {
+/** Locate local document tools on either Pages root or demo route. */
+function conversionBaseUrl(appUrl) {
   const url = new URL(appUrl);
   const inDemo = /\/demo\/(?:app\.mjs|index\.html|standalone\.html)?$/.test(url.pathname);
-  const base = new URL(inDemo ? '../' : './', url);
+  return new URL('tools/conversion/', new URL(inDemo ? '../' : './', url));
+}
+function conversionCoreUrl(appUrl) {
+  return new URL('core.mjs', conversionBaseUrl(appUrl)).href;
+}
+function pdfModuleUrls(appUrl) {
+  const base = conversionBaseUrl(appUrl);
   return {
-    module: new URL('tools/conversion/vendor/pdf.min.mjs', base).href,
-    worker: new URL('tools/conversion/vendor/pdf.worker.min.mjs', base).href
+    module: new URL('vendor/pdf.min.mjs', base).href,
+    worker: new URL('vendor/pdf.worker.min.mjs', base).href
   };
 }
 
@@ -395,12 +401,18 @@ if(!bundled && !standalone) { $('studyTools').href='../tools/study/index.html'; 
 if(standalone){
   $('file').accept='.txt,text/plain'; $('fileLabel').textContent='TXT fayl'; $('standaloneNotice').hidden=false;
 } else {
-  $('examplePdf').hidden=false;
+  $('examplePdf').hidden=false; $('exampleDocx').hidden=false;
 }
 const example = 'Temirbeton konstruksiya beton va armaturadan tashkil topadi. Beton siqilish kuchlarini yaxshi qabul qiladi. Poydevor inshoot yuklarini gruntga uzatadi. Armatura cho‘zilish kuchlarini qabul qiladi. Ko‘prik tayanchlari oraliq konstruksiyasidan keladigan yuklarni qabul qiladi. Suv o‘tkazgich inshooti yo‘l ko‘tarmasi ostidan suv o‘tkazadi.';
 $('example').onclick = () => { changeSource(); $('file').value = ''; $('lesson').value = example; $('status').textContent = 'Namuna yuklandi.'; };
 $('lesson').addEventListener('input', () => { changeSource(); $('file').value = ''; $('status').textContent = 'Matn o‘zgardi. Yangi test yoki kartochka tuzing.'; });
-let pdfModulePromise;
+let pdfModulePromise, conversionModulePromise;
+function browserConversionModule(){
+  if(!conversionModulePromise){
+    conversionModulePromise=import(conversionCoreUrl(import.meta.url)).catch(error=>{conversionModulePromise=null;throw error;});
+  }
+  return conversionModulePromise;
+}
 function browserPdfModule(){
   if(!pdfModulePromise){
     const urls=pdfModuleUrls(import.meta.url);
@@ -430,14 +442,27 @@ async function readLesson(kind, read, size=0) {
       if(!current())return;
       pages=result.pages; $('lesson').value=pages.map(p=>p.text).join('\n\n');
       $('status').textContent=pages.length?pages.length+' sahifa o‘qildi. '+(result.skippedTextless?result.skippedTextless+' sahifada matn yo‘q. ':'')+(result.truncated?'Limitgacha o‘qildi.':''):'Matn topilmadi. Skan PDF uchun avval OCR kerak.';
+    } else if(kind==='docx'){
+      if(standalone) throw new Error('Bir faylli versiyada DOCX import qo‘llanmaydi. TXT yoki matn kiriting.');
+      if(size>30*1024*1024)throw new Error('DOCX 30 MiB dan kichik bo‘lishi kerak.');
+      const converter=await browserConversionModule();
+      if(!current())return;
+      const bytes=await read();
+      if(!current())return;
+      const content=await converter.extractDocxText(bytes);
+      if(!current())return;
+      pages=null; $('lesson').value=content;
+      $('status').textContent='DOCX asosiy matni yuklandi. Asl sahifa maketi, rasmlar va sahifa raqamlari olinmaydi.';
     } else if(kind==='txt'){
       if(size>1_000_000)throw new Error('TXT fayl juda katta.');
       const content=await read();if(!current())return;
       pages=null; $('lesson').value=content;$('status').textContent='Matn yuklandi.';
-    } else throw new Error('Faqat PDF yoki TXT fayl tanlang.');
+    } else throw new Error('Faqat TXT, PDF yoki DOCX fayl tanlang.');
   } catch(e) {
     if(!current())return; pages=null;
-    $('status').textContent=e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')||e.message.includes('TXT fayl'))?e.message:e.name==='PasswordException'?'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.':'Fayl o‘qilmadi. PDF matnli ekanini tekshiring yoki TXT/matn kiriting.';
+    const m=String(e.message||'');
+    const safe=/^(PDF|DOCX|TXT|Bir faylli|Faqat TXT|Matn |Bu oddiy|Bu brauzer|Murakkab|Shifrlangan|ZIP|XML)/.test(m);
+    $('status').textContent=e.name==='PasswordException'?'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.':safe?m.slice(0,220):'Fayl o‘qilmadi. Format va brauzerni tekshiring yoki matn kiriting.';
   } finally{
     if(current()){ $('generate').disabled=false; $('makeCards').disabled=false; $('file').value=''; }
   }
@@ -445,9 +470,10 @@ async function readLesson(kind, read, size=0) {
 $('file').addEventListener('change', async()=>{
   const file=$('file').files[0]; if(!file)return;
   const ext=file.name.toLowerCase().split('.').pop();
-  return readLesson(ext, ext==='pdf'?async()=>new Uint8Array(await file.arrayBuffer()):()=>file.text(),file.size);
+  return readLesson(ext, ['pdf','docx'].includes(ext)?async()=>new Uint8Array(await file.arrayBuffer()):()=>file.text(),file.size);
 });
 $('examplePdf').onclick=()=>{ if(!standalone){$('file').value='';return readLesson('pdf',()=>examplePdfBytes());} };
+$('exampleDocx').onclick=()=>{ if(!standalone){$('file').value='';return readLesson('docx',async()=>(await browserConversionModule()).createDocx(example));} };
 function renderPracticeRound(questions) {
   quiz = questions;
   retryQuestions = null; roundGraded = false; answerInputs = []; submitAnswer = null;

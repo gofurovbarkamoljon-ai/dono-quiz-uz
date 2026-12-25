@@ -1,5 +1,5 @@
 import { generateQuiz, formatQuizMarkdown, generateFlashcards, gradePracticeRound, editQuizQuestions, formatQuizPrint } from '../src/quiz.mjs';
-import { extractPdfPages, pdfModuleUrls, examplePdfBytes } from '../src/pdf.mjs';
+import { extractPdfPages, pdfModuleUrls, examplePdfBytes, conversionCoreUrl } from '../src/pdf.mjs';
 const $ = id => document.getElementById(id);
 let cards = [], cardIndex = 0;
 let pages = null, quiz = [], fullQuiz = [], activeUrl = null, sourceRevision = 0;
@@ -50,12 +50,18 @@ if(!bundled && !standalone) { $('studyTools').href='../tools/study/index.html'; 
 if(standalone){
   $('file').accept='.txt,text/plain'; $('fileLabel').textContent='TXT fayl'; $('standaloneNotice').hidden=false;
 } else {
-  $('examplePdf').hidden=false;
+  $('examplePdf').hidden=false; $('exampleDocx').hidden=false;
 }
 const example = 'Temirbeton konstruksiya beton va armaturadan tashkil topadi. Beton siqilish kuchlarini yaxshi qabul qiladi. Poydevor inshoot yuklarini gruntga uzatadi. Armatura cho‘zilish kuchlarini qabul qiladi. Ko‘prik tayanchlari oraliq konstruksiyasidan keladigan yuklarni qabul qiladi. Suv o‘tkazgich inshooti yo‘l ko‘tarmasi ostidan suv o‘tkazadi.';
 $('example').onclick = () => { changeSource(); $('file').value = ''; $('lesson').value = example; $('status').textContent = 'Namuna yuklandi.'; };
 $('lesson').addEventListener('input', () => { changeSource(); $('file').value = ''; $('status').textContent = 'Matn o‘zgardi. Yangi test yoki kartochka tuzing.'; });
-let pdfModulePromise;
+let pdfModulePromise, conversionModulePromise;
+function browserConversionModule(){
+  if(!conversionModulePromise){
+    conversionModulePromise=import(conversionCoreUrl(import.meta.url)).catch(error=>{conversionModulePromise=null;throw error;});
+  }
+  return conversionModulePromise;
+}
 function browserPdfModule(){
   if(!pdfModulePromise){
     const urls=pdfModuleUrls(import.meta.url);
@@ -85,14 +91,27 @@ async function readLesson(kind, read, size=0) {
       if(!current())return;
       pages=result.pages; $('lesson').value=pages.map(p=>p.text).join('\n\n');
       $('status').textContent=pages.length?pages.length+' sahifa o‘qildi. '+(result.skippedTextless?result.skippedTextless+' sahifada matn yo‘q. ':'')+(result.truncated?'Limitgacha o‘qildi.':''):'Matn topilmadi. Skan PDF uchun avval OCR kerak.';
+    } else if(kind==='docx'){
+      if(standalone) throw new Error('Bir faylli versiyada DOCX import qo‘llanmaydi. TXT yoki matn kiriting.');
+      if(size>30*1024*1024)throw new Error('DOCX 30 MiB dan kichik bo‘lishi kerak.');
+      const converter=await browserConversionModule();
+      if(!current())return;
+      const bytes=await read();
+      if(!current())return;
+      const content=await converter.extractDocxText(bytes);
+      if(!current())return;
+      pages=null; $('lesson').value=content;
+      $('status').textContent='DOCX asosiy matni yuklandi. Asl sahifa maketi, rasmlar va sahifa raqamlari olinmaydi.';
     } else if(kind==='txt'){
       if(size>1_000_000)throw new Error('TXT fayl juda katta.');
       const content=await read();if(!current())return;
       pages=null; $('lesson').value=content;$('status').textContent='Matn yuklandi.';
-    } else throw new Error('Faqat PDF yoki TXT fayl tanlang.');
+    } else throw new Error('Faqat TXT, PDF yoki DOCX fayl tanlang.');
   } catch(e) {
     if(!current())return; pages=null;
-    $('status').textContent=e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')||e.message.includes('TXT fayl'))?e.message:e.name==='PasswordException'?'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.':'Fayl o‘qilmadi. PDF matnli ekanini tekshiring yoki TXT/matn kiriting.';
+    const m=String(e.message||'');
+    const safe=/^(PDF|DOCX|TXT|Bir faylli|Faqat TXT|Matn |Bu oddiy|Bu brauzer|Murakkab|Shifrlangan|ZIP|XML)/.test(m);
+    $('status').textContent=e.name==='PasswordException'?'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.':safe?m.slice(0,220):'Fayl o‘qilmadi. Format va brauzerni tekshiring yoki matn kiriting.';
   } finally{
     if(current()){ $('generate').disabled=false; $('makeCards').disabled=false; $('file').value=''; }
   }
@@ -100,9 +119,10 @@ async function readLesson(kind, read, size=0) {
 $('file').addEventListener('change', async()=>{
   const file=$('file').files[0]; if(!file)return;
   const ext=file.name.toLowerCase().split('.').pop();
-  return readLesson(ext, ext==='pdf'?async()=>new Uint8Array(await file.arrayBuffer()):()=>file.text(),file.size);
+  return readLesson(ext, ['pdf','docx'].includes(ext)?async()=>new Uint8Array(await file.arrayBuffer()):()=>file.text(),file.size);
 });
 $('examplePdf').onclick=()=>{ if(!standalone){$('file').value='';return readLesson('pdf',()=>examplePdfBytes());} };
+$('exampleDocx').onclick=()=>{ if(!standalone){$('file').value='';return readLesson('docx',async()=>(await browserConversionModule()).createDocx(example));} };
 function renderPracticeRound(questions) {
   quiz = questions;
   retryQuestions = null; roundGraded = false; answerInputs = []; submitAnswer = null;

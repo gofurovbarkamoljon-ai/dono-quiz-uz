@@ -64,7 +64,7 @@ test('browser-equivalent hosted flow loads sample and real PDF bytes; edits clea
   get('generate').onclick();
   assert.ok(get('answers').children.slice(0,-1).every(el=>!/-sahifa\)/.test(el.children[0].textContent)));
   get('file').files=[{name:'x.exe',size:4,text:async()=>'no'}];await get('file').events.change();
-  assert.match(get('status').textContent,/Faqat PDF yoki TXT/);
+  assert.match(get('status').textContent,/Faqat TXT, PDF yoki DOCX/);
   assert.equal(get('quiz').hidden,true);
  }finally{delete globalThis.document;delete globalThis.location;}
 });
