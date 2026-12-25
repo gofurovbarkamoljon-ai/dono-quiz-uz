@@ -1,6 +1,6 @@
 # DONO Quiz Uz
 
-**Mahalliy ishlaydigan o‘zbekcha dars testi generatori.** Matn yoki matnli PDF fayldan manbaga asoslangan testlar tuzing, javoblarni tekshiring va natijani eksport qiling.
+**Mahalliy ishlaydigan o‘zbekcha dars testi generatori.** Matn yoki matnli PDF fayldan manbaga asoslangan testlar va o‘quv kartochkalari tuzing, javoblarni tekshiring va natijani eksport qiling.
 
 DONO Quiz Uz is an open-source, privacy-first toolkit for creating practice questions from Uzbek lesson material. It is a standalone learning component derived from the DONO AI quiz workflow; the hosted DONO AI application, user accounts, financial data and private server configuration are **not** part of this repository.
 
@@ -17,6 +17,7 @@ DONO Quiz Uz is an open-source, privacy-first toolkit for creating practice ques
 - O‘zbek lotin va kirill yozuvi, apostrof variantlari va Unicode matn; boshqa tillardagi matn ham ishlashi mumkin.
 - Bo‘sh joyni to‘ldirish (cloze) va manbaga mos fikrni tanlash (concept).
 - Har bir javobning asl gapini va PDF sahifa raqamini ko‘rsatadi.
+- O‘quv kartochkalari: matndagi tire bilan ajratilgan ta’riflar va bo‘sh joyli gaplar; javobni oching, manbasini tekshiring, oldingi/keyingi kartochkaga o‘ting. Hech qanday o‘quvchi ma’lumoti saqlanmaydi.
 - Matnli PDF faylni qurilmada o‘qish (optional PDF.js dependency); fayl serverga yuborilmaydi.
 - Takrorlanuvchi testlar uchun seed, avtomatik baholash, JSON va Markdown eksport (javobsiz test varag‘i, alohida javoblar va manbalar).
 - AI API kaliti, hisob, foydalanuvchi ma’lumotlari bazasi yoki sun’iy intellekt xizmati talab qilinmaydi.
@@ -64,6 +65,10 @@ console.log(gradeQuiz(questions, [0, 2, 1]));
 
 Each question includes the candidate choices, zero-based correct answer index, exact source sentence and optional PDF page. `gradeQuiz` accepts zero-based choice indexes. The generator returns fewer questions than requested if there is insufficient material.
 
+## O‘quv kartochkalari / Flashcards
+
+Dars matnini kiriting yoki TXT tanlang, savol/kartochka sonini belgilang va **Kartochkalar tuzish** tugmasini bosing. Ta’rif yoki gapdagi so‘zni yoddan eslang, so‘ng javobni ko‘rsating. Kartochkalar manba matnidan olinadi; avtomatik fakt tekshirish yoki generativ AI emas. To‘liq mahalliy PDF demoda sahifa raqami ham saqlanadi. Yangi matn kiritilsa eski kartochkalar tozalanadi.
+
 ## Cheklovlar / Limitations
 
 - The tool reads PDFs with an embedded text layer, not scanned images. Use OCR separately for scanned PDFs. Password-protected PDFs are not bypassed.
@@ -75,6 +80,7 @@ Each question includes the candidate choices, zero-based correct answer index, e
 ## Loyiha yo‘l xaritasi / Roadmap
 
 - Improve Uzbek morphology and distractor relevance.
+- Add practice repetition for missed cards, teacher editing, lesson planning, and reliable local document tools in stages.
 - Add easier teacher review and export to common learning formats.
 - Test more public-domain and openly licensed Uzbek texts.
 - Improve accessibility and gather voluntary feedback from educators.
