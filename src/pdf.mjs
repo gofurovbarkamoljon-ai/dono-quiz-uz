@@ -55,14 +55,20 @@ export async function readPdf(bytes, options) {
   return extractPdfPages(pdfjs, bytes, options);
 }
 
-/** Locate already-vendored PDF.js files on either Pages root or demo route. */
-export function pdfModuleUrls(appUrl) {
+/** Locate local document tools on either Pages root or demo route. */
+function conversionBaseUrl(appUrl) {
   const url = new URL(appUrl);
   const inDemo = /\/demo\/(?:app\.mjs|index\.html|standalone\.html)?$/.test(url.pathname);
-  const base = new URL(inDemo ? '../' : './', url);
+  return new URL('tools/conversion/', new URL(inDemo ? '../' : './', url));
+}
+export function conversionCoreUrl(appUrl) {
+  return new URL('core.mjs', conversionBaseUrl(appUrl)).href;
+}
+export function pdfModuleUrls(appUrl) {
+  const base = conversionBaseUrl(appUrl);
   return {
-    module: new URL('tools/conversion/vendor/pdf.min.mjs', base).href,
-    worker: new URL('tools/conversion/vendor/pdf.worker.min.mjs', base).href
+    module: new URL('vendor/pdf.min.mjs', base).href,
+    worker: new URL('vendor/pdf.worker.min.mjs', base).href
   };
 }
 

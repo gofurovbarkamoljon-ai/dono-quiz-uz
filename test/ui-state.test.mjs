@@ -16,6 +16,11 @@ test('standalone controls invalidate stale quizzes and ignore superseded file re
   try {
     await import('../demo/app.mjs');
     get('mode').value='cloze'; get('count').value='5';
+    assert.equal(get('file').accept,'.txt,text/plain');
+    get('file').files=[{name:'sample.docx',size:100,arrayBuffer:()=>assert.fail('offline DOCX read')}];
+    await get('file').events.change();
+    assert.match(get('status').textContent,/Bir faylli versiyada DOCX/);
+    assert.equal(get('generate').disabled,false);
     get('example').onclick(); get('generate').onclick();
     assert.equal(get('quiz').hidden,false);
     assert.equal(get('answers').children.length,6);

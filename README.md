@@ -1,16 +1,16 @@
 # DONO Quiz Uz
 
-**Mahalliy ishlaydigan o‘zbekcha dars testi generatori.** Matn yoki matnli PDF fayldan manbaga asoslangan testlar va o‘quv kartochkalari tuzing, javoblarni tekshiring va natijani eksport qiling.
+**Mahalliy ishlaydigan o‘zbekcha dars testi generatori.** Matn, matnli PDF yoki Word (DOCX) fayldan manbaga asoslangan testlar va o‘quv kartochkalari tuzing, javoblarni tekshiring va natijani eksport qiling.
 
 DONO Quiz Uz is an open-source, privacy-first toolkit for creating practice questions from Uzbek lesson material. It is a standalone learning component derived from the DONO AI quiz workflow; the hosted DONO AI application, user accounts, financial data and private server configuration are **not** part of this repository.
 
 ## Ochiq veb-dastur / Live web app
 
-**[DONO Quiz Uz’ni brauzerda ishlatish](https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/)**. Hisob yoki o‘rnatish shart emas; matn, TXT yoki matn qatlamli PDF fayldan test tuzish qurilmada bajariladi. PDF importni **Namunaviy PDF** bilan ham sinab ko‘ring. Feedback: [GitHub Issues](https://github.com/gofurovbarkamoljon-ai/dono-quiz-uz/issues).
+**[DONO Quiz Uz’ni brauzerda ishlatish](https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/)**. Hisob yoki o‘rnatish shart emas; matn, TXT, matn qatlamli PDF yoki DOCX fayldan test tuzish qurilmada bajariladi. PDF va DOCX importini **Namunaviy PDF** va **Namunaviy Word** bilan ham sinab ko‘ring. Feedback: [GitHub Issues](https://github.com/gofurovbarkamoljon-ai/dono-quiz-uz/issues).
 
 ## Tezkor oflayn demo / One-file demo
 
-**[Oflayn HTML faylini ochish yoki yuklab olish](demo/standalone.html)**. Faylni yuklab olib brauzeringizda oching: Node.js, hisob va internet kerak emas. Yuklab olingan bir faylli HTML internet bo‘lmasa TXT va bevosita matn bilan ishlaydi. PDF uchun onlayn sayt yoki mahalliy to‘liq demo ishlatiladi: PDF.js yordamchi fayllari saytning o‘zidan yuklanadi.
+**[Oflayn HTML faylini ochish yoki yuklab olish](demo/standalone.html)**. Faylni yuklab olib brauzeringizda oching: Node.js, hisob va internet kerak emas. Yuklab olingan bir faylli HTML internet bo‘lmasa TXT va bevosita matn bilan ishlaydi. PDF va DOCX uchun onlayn sayt yoki mahalliy to‘liq demo ishlatiladi: PDF.js yordamchi fayllari saytning o‘zidan yuklanadi.
 
 ## Imkoniyatlar / Features
 
@@ -18,7 +18,7 @@ DONO Quiz Uz is an open-source, privacy-first toolkit for creating practice ques
 - Bo‘sh joyni to‘ldirish (cloze) va manbaga mos fikrni tanlash (concept).
 - Har bir javobning asl gapini va PDF sahifa raqamini ko‘rsatadi.
 - O‘quv kartochkalari: matndagi tire bilan ajratilgan ta’riflar va bo‘sh joyli gaplar; javobni oching, manbasini tekshiring, oldingi/keyingi kartochkaga o‘ting. Hech qanday o‘quvchi ma’lumoti saqlanmaydi.
-- Matn qatlamli PDF faylni bevosita brauzerda o‘qish (saytning o‘zidagi PDF.js); fayl serverga yuborilmaydi.
+- Matn qatlamli PDF va DOCX fayllarni bevosita brauzerda o‘qish; fayllar serverga yuborilmaydi. DOCX 30 MiB gacha; asosiy matn olinadi, asl maket/rasm va sahifa raqamlari olinmaydi.
 - Takrorlanuvchi testlar uchun seed, avtomatik baholash, JSON va Markdown eksport (javobsiz test varag‘i, alohida javoblar va manbalar).
 - AI API kaliti, hisob, foydalanuvchi ma’lumotlari bazasi yoki sun’iy intellekt xizmati talab qilinmaydi.
 
@@ -32,7 +32,7 @@ npm test
 npm run demo
 ```
 
-Brauzerda terminal ko‘rsatgan mahalliy manzilni oching. Matn kiriting yoki PDF/TXT fayl tanlang, testni yeching. Brauzer uchun PDF.js fayllari repositoryda mavjud; CLI orqali PDF import uchun ixtiyoriy pdfjs-dist paketini o‘rnating. Birinchi URL avtomatik ravishda to‘liq demoga yo‘naltiradi. Keyin matn va matnli PDF bilan ishlash uchun internet yoki API talab qilinmaydi.
+Brauzerda terminal ko‘rsatgan mahalliy manzilni oching. Matn kiriting yoki PDF/TXT/DOCX fayl tanlang, testni yeching. Brauzer uchun PDF.js fayllari repositoryda mavjud; CLI orqali PDF import uchun ixtiyoriy pdfjs-dist paketini o‘rnating. Birinchi URL avtomatik ravishda to‘liq demoga yo‘naltiradi. Keyin matn, matnli PDF va DOCX bilan ishlash uchun internet yoki API talab qilinmaydi.
 
 ### CLI
 
@@ -67,7 +67,7 @@ Each question includes the candidate choices, zero-based correct answer index, e
 
 ## O‘quv kartochkalari / Flashcards
 
-Dars matnini kiriting, TXT yoki matn qatlamli PDF tanlang, savol/kartochka sonini belgilang va **Kartochkalar tuzish** tugmasini bosing. Ta’rif yoki gapdagi so‘zni yoddan eslang, so‘ng javobni ko‘rsating. Kartochkalar manba matnidan olinadi; avtomatik fakt tekshirish yoki generativ AI emas. PDF’dan ajratilgan savol va kartochkalarda manba sahifa raqami ham saqlanadi. Yangi matn kiritilsa eski kartochkalar tozalanadi.
+Dars matnini kiriting, TXT, matn qatlamli PDF yoki DOCX tanlang, savol/kartochka sonini belgilang va **Kartochkalar tuzish** tugmasini bosing. Ta’rif yoki gapdagi so‘zni yoddan eslang, so‘ng javobni ko‘rsating. Kartochkalar manba matnidan olinadi; avtomatik fakt tekshirish yoki generativ AI emas. PDF’dan ajratilgan savol va kartochkalarda manba sahifa raqami ham saqlanadi. Yangi matn kiritilsa eski kartochkalar tozalanadi.
 
 ## Mashq va o‘qituvchi vositalari / Practice and teacher tools
 
@@ -91,7 +91,7 @@ Bu matn konvertori: OCR, asl maket, rasm, formula va jadval tuzilishini tiklamay
 - Source punctuation and multi-column PDF reading order can affect question quality.
 - Concept questions test correspondence to the lesson text, not deeper reasoning. Distractors are selected from source vocabulary and must be reviewed.
 - Max input: 150,000 characters, 400 pages or 60 MiB PDF, 50 requested questions.
-- The project does not send a user's text or PDFs to external services. Do not share confidential teaching material or private test results in public issues.
+- The project does not send a user's text, PDFs or DOCX documents to external services. Do not share confidential teaching material or private test results in public issues.
 
 ## Loyiha yo‘l xaritasi / Roadmap
 
