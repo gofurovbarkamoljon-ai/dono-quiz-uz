@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — 2026-12-25
+
+- Added a local text-only PDF↔Word tool with editable DOCX export and downloadable raster A4 PDF.
+- Optional browser print-to-PDF; bounds, XML/ZIP validation and transparent OCR/layout limitations.
+- Same-origin unmodified PDF.js vendor assets pinned and licensed; no external file upload or service.
+
 ## 0.5.0 — 2026-12-25
 
 - Added local editable slide, referat, independent-study and lesson-plan drafts.

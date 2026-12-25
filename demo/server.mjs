@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
-const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.js':'text/javascript; charset=utf-8' };
-const allowed = new Set(['/demo/index.html','/demo/standalone.html','/demo/style.css','/demo/app.mjs','/src/quiz.mjs','/src/pdf.mjs','/node_modules/pdfjs-dist/build/pdf.mjs','/node_modules/pdfjs-dist/build/pdf.worker.mjs','/tools/study/index.html','/tools/study/study.css','/tools/study/core.js','/tools/study/app.js']);
+const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.pdfjs':'text/plain; charset=utf-8' };
+const allowed = new Set(['/demo/index.html','/demo/standalone.html','/demo/style.css','/demo/app.mjs','/src/quiz.mjs','/src/pdf.mjs','/node_modules/pdfjs-dist/build/pdf.mjs','/node_modules/pdfjs-dist/build/pdf.worker.mjs','/tools/study/index.html','/tools/study/study.css','/tools/study/core.js','/tools/study/app.js','/tools/conversion/index.html','/tools/conversion/style.css','/tools/conversion/core.mjs','/tools/conversion/app.mjs','/tools/conversion/vendor/pdf.min.mjs','/tools/conversion/vendor/pdf.worker.min.mjs','/tools/conversion/vendor/LICENSE.pdfjs']);
 export function createDemoServer() {
   return http.createServer(async (req,res)=>{
     let url;

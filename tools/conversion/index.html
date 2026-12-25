@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>PDF ↔ Word — DONO Quiz Uz</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <a href="../../index.html" class="back">← DONO Quiz Uz</a>
+    <p class="eyebrow">MAHALLIY HUJJAT VOSITASI</p>
+    <h1>PDF ↔ Word</h1>
+    <p class="lead">Matnli hujjatlar uchun bepul konvertor. Faylingiz serverga yuklanmaydi; matn qurilmangiz brauzerida ajratiladi.</p>
+  </header>
+  <section class="panel">
+    <h2>1. Hujjatni tanlang</h2>
+    <p>PDF tanlasangiz — tahrirlanadigan Word (.docx). DOCX tanlasangiz — PDF (matn sahifalarining rasmi) yoki brauzer orqali PDF sifatida chop etish.</p>
+    <label for="file">PDF yoki DOCX fayli (30 MiB gacha)</label>
+    <input id="file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    <p id="status" class="status" role="status" aria-live="polite">Fayl tanlanmagan.</p>
+    <button id="clear" type="button" class="secondary" disabled>Tozalash</button>
+  </section>
+  <section id="result" class="panel" hidden>
+    <h2>2. Ajratilgan matnni tekshiring</h2>
+    <p id="source"></p>
+    <p id="limitNote" class="notice" hidden></p>
+    <label for="preview">Matn (tahrirlash mumkin)</label>
+    <textarea id="preview" rows="12" maxlength="150000" spellcheck="false"></textarea>
+    <p id="count" class="muted"></p>
+    <h2>3. Yuklab oling</h2>
+    <div class="actions">
+      <button id="download" type="button">Yuklab olish</button>
+      <button id="print" type="button" class="secondary" hidden>Chop etish / PDF sifatida saqlash</button>
+    </div>
+    <p id="outputNote" class="muted"></p>
+  </section>
+  <section class="panel details">
+    <h2>Muhim cheklovlar</h2>
+    <ul>
+      <li>Bu <strong>matn konvertori</strong>: asl sahifa maketi, rasm, shrift, jadval kataklari, formulalar, izoh, havola va murakkab elementlar saqlanmaydi. Ustunli PDF matn tartibi xato bo‘lishi mumkin. Natijani doim tekshiring.</li>
+      <li>Skanerlangan yoki matn qatlami bo‘lmagan PDF uchun OCR kerak; bu vosita OCR qilmaydi. Shifrlangan yoki parolli fayllar ochilmaydi.</li>
+      <li>Word→PDF yuklanadigan fayl matnni A4 sahifalarda rasm sifatida beradi; unda matnni belgilash/qidirish imkoni yo‘q. Matni belgilanishi mumkin bo‘lgan PDF uchun brauzerning “Chop etish / PDF sifatida saqlash” tugmasini ishlating (brauzeringiz qo‘llasa).</li>
+      <li>Eski .doc yoki .docm emas, faqat .docx. Maksimal 30 MiB, PDF 200 sahifa, matn 150 000 belgi; rasmli PDF eksporti 60 sahifagacha.</li>
+      <li>Zamonaviy Chrome, Edge yoki Firefox tavsiya etiladi; ayrim mobil brauzerlarda DOCX siqmasini ochish, yuklab olish yoki chop etish cheklangan. Ilova sahifasi va PDF.js moduli avval yuklanishi kerak.</li>
+    </ul>
+  </section>
+  <footer>DONO Quiz Uz · MIT · <a href="./vendor/LICENSE.pdfjs" target="_blank" rel="noopener">PDF.js Apache 2.0 litsenziyasi</a></footer>
+</main>
+<article id="printDoc" aria-hidden="true"></article>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

@@ -79,6 +79,12 @@ Dars matnini kiriting yoki TXT tanlang, savol/kartochka sonini belgilang va **Ka
 
 **[Slayd, referat, mustaqil ish va dars rejasi](https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/study/index.html)**. Kiritilgan matn yoki TXT faylidan qoralama va aniq manba parchalari yaratiladi. Slaydlar PowerPoint (PPTX); referat, mustaqil ish va dars rejasi Word (DOCX) sifatida tahrirlanadi. HTML va TXT variantlari ham mavjud. Bu shablonlar generativ AI yoki internet tadqiqoti emas: manbalarni, tahlil va xulosalarni foydalanuvchi tekshiradi va to‘ldiradi. Ma’lumotlar qurilmada qoladi; yuklab olinmasa saqlanmaydi.
 
+## PDF ↔ Word konvertori / Text conversion
+
+**[PDF va Word matn konvertori](https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/conversion/index.html)**. Matn qatlamli PDF’dan tahrirlanadigan DOCX, DOCX asosiy matnidan rasmli A4 PDF yoki brauzerning chop etish funksiyasi orqali matnli PDF. Fayl serverga yuborilmaydi, asl nusxa o‘zgarmaydi; PDF.js shu saytning o‘zida xizmat qiladi (Apache-2.0).
+
+Bu matn konvertori: OCR, asl maket, rasm, formula va jadval tuzilishini tiklamaydi. Yuklanadigan rasmli PDF matni belgilanmaydi/qidirilmaydi. 30 MiB, 200 PDF sahifa, 150 000 belgi, raster PDF 60 sahifagacha. Tafsilot: [konvertor qo‘llanmasi](tools/conversion/README.md).
+
 ## Cheklovlar / Limitations
 
 - The tool reads PDFs with an embedded text layer, not scanned images. Use OCR separately for scanned PDFs. Password-protected PDFs are not bypassed.
