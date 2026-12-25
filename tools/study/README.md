@@ -13,3 +13,7 @@ DONO Quiz Uz'ning mustaqil, bepul va mahalliy ta'lim vositasi.
 `node --test tools/study/study.test.mjs tools/study/ui.test.mjs`: manba aniqligi, chegaralar, xavfsiz HTML/XML matn, DOCX/PPTX ZIP tarkibi va UI (brauzer-ekvivalent DOM mock), faylni bekor qilish holatlari. Mustaqil Python yoxud Office kutubxonalari bilan sintetik eksportlarni ochish ham tavsiya qilinadi. XML va ZIP struktura tekshiruvi Microsoft Office/LibreOffice'da to'liq vizual render tasdig'i emas. Oddiy maket, murakkab jadval, rasm, diagramma, animatsiya, skan PDF/OCR yoki PDF↔Word sahifa maketini o'zgartirmasdan konvertatsiya bu sahifada yo'q. HTML va TXT muqobil formatlar.
 
 Hech qanday serverga matn yoki fayl yuborilmaydi, AI API, cookie, localStorage yoki akkaunt ishlatilmaydi. Sahifa ichidagi qoralamani saqlab qolish uchun eksport qiling.
+
+## PDF va DOCX import (0.8.0)
+
+Sayt yoki mahalliy serverda TXT, matn qatlamli PDF yoki DOCX fayl tanlang; yordamchi modullar aynan shu saytdan yuklanadi. PDF/DOCX 30 MiB, PDF 200 sahifagacha. Ajratilgan matnni tekshiring. PDF manba parchalarida sahifa raqami barcha eksportlarda ko‘rsatiladi; manba matnini qo‘lda o‘zgartirish eski sahifa mosligini bekor qiladi. DOCX asosiy matni olinadi, maket, rasmlar, murakkab jadvallar va sahifa raqamlari saqlanmaydi. Skaner uchun OCR kerak. Sintetik matn/PDF/Word namunalari orqali fayl yuklamasdan sinash mumkin. Hech bir hujjat serverga yuborilmaydi.

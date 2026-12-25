@@ -77,7 +77,7 @@ Dars matnini kiriting, TXT yoki matn qatlamli PDF tanlang, savol/kartochka sonin
 
 ## Hujjatlar va slaydlar / Study documents
 
-**[Slayd, referat, mustaqil ish va dars rejasi](https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/study/index.html)**. Kiritilgan matn yoki TXT faylidan qoralama va aniq manba parchalari yaratiladi. Slaydlar PowerPoint (PPTX); referat, mustaqil ish va dars rejasi Word (DOCX) sifatida tahrirlanadi. HTML va TXT variantlari ham mavjud. Bu shablonlar generativ AI yoki internet tadqiqoti emas: manbalarni, tahlil va xulosalarni foydalanuvchi tekshiradi va to‘ldiradi. Ma’lumotlar qurilmada qoladi; yuklab olinmasa saqlanmaydi.
+**[Slayd, referat, mustaqil ish va dars rejasi](https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/study/index.html)**. Kiritilgan matn, TXT, matn qatlamli PDF yoki DOCX faylidan qoralama va aniq manba parchalari yaratiladi. PDF sahifa raqamlari eksportda saqlanadi; manba matni qo‘lda o‘zgartirilsa eski raqamlar bekor qilinadi. PDF/DOCX 30 MiB gacha, PDF 200 sahifagacha; OCR va asl DOCX maketi tiklanmaydi. Slaydlar PowerPoint (PPTX); referat, mustaqil ish va dars rejasi Word (DOCX) sifatida tahrirlanadi. HTML va TXT variantlari ham mavjud. Bu shablonlar generativ AI yoki internet tadqiqoti emas: manbalarni, tahlil va xulosalarni foydalanuvchi tekshiradi va to‘ldiradi. Ma’lumotlar qurilmada qoladi; yuklab olinmasa saqlanmaydi.
 
 ## PDF ↔ Word konvertori / Text conversion
 

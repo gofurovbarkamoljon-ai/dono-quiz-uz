@@ -73,3 +73,20 @@ test('export limits prevent malformed or oversized draft sections',()=>{
  d.sections[0].body='short';d.sections[0].heading='';
  assert.throws(()=>S.toPptx(d),/sarlavha/);
 });
+
+test('PDF quote provenance is preserved in all exports and not reused after source edit',()=>{
+ const pages=[{page:1,text:'Temirbeton beton va armaturadan tashkil topadi.'},{page:3,text:'Poydevor yuklarni gruntga uzatadi. Beton siqilish kuchini qabul qiladi.'}];
+ const source=pages.map(p=>p.text).join('\n\n');
+ for(const mode of ['slides','referat','independent','lesson']){
+   const d=S.createDraft({mode,title:'Manba sinovi',source,sourcePages:pages,count:3,sourceLabel:'Sintetik PDF'});
+   const sourced=d.sections.filter(s=>s.quote);
+   assert.ok(sourced.length>0);
+   for(const s of sourced) for(const line of s.quote.split('\n'))assert.ok(s.quotePages.some(n=>pages.find(p=>p.page===n).text.includes(line)));
+   const text=S.toText(d),html=S.toHtml(d);
+   assert.match(text,/-sahifa\)/);assert.match(html,/-sahifa\)/);
+   const entries=unzipStored(mode==='slides'?S.toPptx(d):S.toDocx(d));
+   assert.ok([...entries.values()].some(x=>x.includes('-sahifa)')));
+ }
+ const invalid=S.createDraft({mode:'slides',title:'Edit',source:source+' Yangi matn.',sourcePages:pages,count:3});
+ assert.ok(invalid.sections.every(s=>s.quotePages.length===0));
+});
