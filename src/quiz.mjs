@@ -64,7 +64,7 @@ function blankFor(sentence, token) {
 }
 // A template that occurs with different answers in the supplied material is
 // inherently ambiguous. A single-answer question/card must not use that blank.
-function sourceCandidates(pages) {
+function sourceCandidates(pages,{indexBlanks=true}={}) {
   const candidates=[],blankAnswers=new Map();
   for(const p of pages){
     for(const raw of p.text.split(/(?<=[.!?])\s+|\n+/u)){
@@ -72,6 +72,7 @@ function sourceCandidates(pages) {
       if(text.length<18||text.length>350||/https?:\/\/|www\.|_{3,}|\?$/.test(text))continue;
       const words=tokens(text);if(words.length<4)continue;
       candidates.push({text,page:p.page,words});
+      if(!indexBlanks)continue;
       for(const token of words){
         const key=sourceSentenceKey(blankFor(text,token));
         if(!blankAnswers.has(key))blankAnswers.set(key,token.key);
@@ -160,6 +161,50 @@ export function formatQuizMarkdown(quiz, { includeAnswers = true } = {}) {
   return '# DONO Quiz Uz — test\n\n'+questions+(includeAnswers?'\n\n## Javoblar va manbalar\n\n'+answers:'')+'\n';
 }
 
+function definitionParts(sentence) {
+  const def=sentence.match(/^([\p{L}\p{M}][\p{L}\p{M}‘’ʻʼ' -]{1,79})\s+[—–]\s+(.+)$/u);
+  if(def&&def[2].trim().length>=8&&tokens(def[1]).length<=8&&tokens(def[2]).length>=3)
+    return {term:def[1].trim(),definition:def[2].trim()};
+  return null;
+}
+
+/** Source-only glossary. Definitions are copied, never authored.
+ * Other words are candidate study terms with exact context, NOT definitions.
+ * Frequencies count distinct eligible source sentences, not whole-document word counts.
+ */
+export function generateGlossary(input,{count=10}={}){
+  if(!Number.isInteger(count)||count<1||count>50)throw new RangeError('count must be 1–50');
+  const pages=normalizePages(input),{candidates}=sourceCandidates(pages,{indexBlanks:false});
+  const definitions=[],seen=new Set(),definedWords=new Set(),words=new Map();
+  for(const item of candidates){
+    const key=sourceSentenceKey(item.text);
+    if(seen.has(key))continue;seen.add(key);
+    const source={text:item.text,page:item.page};
+    const def=definitionParts(item.text);
+    if(def){
+      definitions.push({kind:'definition',term:def.term,definition:def.definition,source});
+      for(const token of tokens(def.term))definedWords.add(token.key);
+    }
+    const used=new Set();
+    for(const w of item.words){
+      if(!good(w)||used.has(w.key))continue;used.add(w.key);
+      const prior=words.get(w.key);
+      if(prior)prior.sentenceCount++;
+      else words.set(w.key,{kind:'context',term:w.word,sentenceCount:1,source});
+    }
+  }
+  const contextual=[...words.entries()].filter(([key])=>!definedWords.has(key)).map(([,row])=>row)
+    .sort((a,b)=>b.sentenceCount-a.sentenceCount||Math.min(b.term.length,12)-Math.min(a.term.length,12));
+  return [...definitions,...contextual].slice(0,count);
+}
+export function formatGlossaryText(items){
+  if(!Array.isArray(items))throw new TypeError('Expected glossary array');
+  return 'DONO Quiz Uz — Atamalar lug‘ati\n\n'+items.map((item,i)=>{
+    const page=item.source?.page?' ('+item.source.page+'-sahifa)':'';
+    return (i+1)+'. '+item.term+'\n'+(item.kind==='definition'?'Matndagi ta’rif: '+item.definition:'Matndagi so‘z (ta’rif emas) · '+item.sentenceCount+' xil gapda')+'\nManba'+page+': '+item.source.text;
+  }).join('\n\n')+'\n';
+}
+
 /**
  * Source-backed study cards. Explicit dash definitions are prioritized;
  * other cards hide a distinctive word from the original sentence.
@@ -175,9 +220,9 @@ export function generateFlashcards(input, { count = 10, seed } = {}) {
       if(seen.has(key))continue;
       seen.add(key);
       const source = { text: sentence, page: p.page };
-      const def = sentence.match(/^([\p{L}\p{M}][\p{L}\p{M}‘’ʻʼ' -]{1,79})\s+[—–]\s+(.+)$/u);
-      if (def && def[2].trim().length >= 8 && tokens(def[1]).length <= 8 && tokens(def[2]).length >= 3) {
-        definitions.push({ kind:'definition', front:def[1].trim(), back:def[2].trim(), source });
+      const def=definitionParts(sentence);
+      if(def){
+        definitions.push({kind:'definition',front:def.term,back:def.definition,source});
         continue;
       }
       const counts = new Map();

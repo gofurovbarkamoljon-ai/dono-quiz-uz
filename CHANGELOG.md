@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 — 2026-12-25
+
+- Source-grounded glossary with verbatim explicit dash definitions and distinct contextual terms (not inferred definitions).
+- Preserve exact source sentences and optional PDF page labels, download plain TXT glossary, and reset on source edits/import.
+
 ## 0.9.1 — 2026-12-25
 
 - Prevent source-backed alternative answers from being treated as wrong in cloze/concept questions.
