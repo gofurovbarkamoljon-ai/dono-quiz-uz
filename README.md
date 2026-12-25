@@ -89,7 +89,7 @@ Bu matn konvertori: OCR, asl maket, rasm, formula va jadval tuzilishini tiklamay
 
 - The tool reads PDFs with an embedded text layer, not scanned images. Use OCR separately for scanned PDFs. Password-protected PDFs are not bypassed.
 - Source punctuation and multi-column PDF reading order can affect question quality.
-- Concept questions test correspondence to the lesson text, not deeper reasoning. Distractors are selected from source vocabulary and must be reviewed.
+- Concept questions test correspondence to the lesson text, not deeper reasoning. Distractors are selected from source vocabulary; exact alternative statements and ambiguous one-word blanks are filtered. Semantic ambiguity still requires teacher review.
 - Max input: 150,000 characters, 400 pages or 60 MiB PDF, 50 requested questions.
 - The project does not send a user's text, PDFs or DOCX documents to external services. Do not share confidential teaching material or private test results in public issues.
 

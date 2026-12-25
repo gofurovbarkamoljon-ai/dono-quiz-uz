@@ -55,6 +55,36 @@ function normalizePages(input) {
     return { page: p.page ?? null, text: p.text };
   });
 }
+// Compare normalized wording only; returned sources remain verbatim.
+function sourceSentenceKey(text) {
+  return normalize(text).replace(/\s+/gu,' ').trim().replace(/[.!?]+$/u,'').trim();
+}
+function blankFor(sentence, token) {
+  return sentence.slice(0,token.start)+'_____'+sentence.slice(token.end);
+}
+// A template that occurs with different answers in the supplied material is
+// inherently ambiguous. A single-answer question/card must not use that blank.
+function sourceCandidates(pages) {
+  const candidates=[],blankAnswers=new Map();
+  for(const p of pages){
+    for(const raw of p.text.split(/(?<=[.!?])\s+|\n+/u)){
+      const text=raw.trim();
+      if(text.length<18||text.length>350||/https?:\/\/|www\.|_{3,}|\?$/.test(text))continue;
+      const words=tokens(text);if(words.length<4)continue;
+      candidates.push({text,page:p.page,words});
+      for(const token of words){
+        const key=sourceSentenceKey(blankFor(text,token));
+        if(!blankAnswers.has(key))blankAnswers.set(key,token.key);
+        else{
+          const known=blankAnswers.get(key);
+          if(known instanceof Set)known.add(token.key);
+          else if(known!==token.key)blankAnswers.set(key,new Set([known,token.key]));
+        }
+      }
+    }
+  }
+  return {candidates,blankAnswers};
+}
 /**
  * @param {string|Array<{page?:number,text:string}>} input
  * @param {{count?:number,mode?:'cloze'|'concept',seed?:number}} options
@@ -68,37 +98,33 @@ export function generateQuiz(input, { count = 5, mode = 'cloze', seed } = {}) {
   if (!['cloze', 'concept'].includes(mode)) throw new TypeError('Unsupported quiz mode');
   const pages = normalizePages(input), random = rngFrom(seed);
   const pool = new Map();
-  const candidates = [];
+  const {candidates,blankAnswers}=sourceCandidates(pages);
   for (const p of pages) {
     for (const token of tokens(p.text)) if (good(token) && !pool.has(token.key)) pool.set(token.key, token);
-    for (const raw of p.text.split(/(?<=[.!?])\s+|\n+/u)) {
-      const text = raw.trim();
-      if (text.length >= 18 && text.length <= 350 && !/https?:\/\/|www\.|_{3,}|\?$/.test(text) && tokens(text).length >= 4) {
-        candidates.push({ text, page: p.page });
-      }
-    }
   }
-  const result = [], usedAnswers = new Set(), seenSentences = new Set();
+  const result = [], usedAnswers = new Set(), seenSentences = new Set(), seenBlanks=new Set();
   for (const s of shuffle(candidates, random)) {
-    const sentenceKey = normalize(s.text);
+    const sentenceKey = sourceSentenceKey(s.text);
     if (seenSentences.has(sentenceKey)) continue;
-    const words = tokens(s.text);
+    const words = s.words;
     const sentenceKeys = new Set(words.map(t => t.key));
     const counts = new Map();
     for (const token of words) counts.set(token.key, (counts.get(token.key) || 0) + 1);
     const answerCandidates = shuffle(words.filter(t => good(t) && counts.get(t.key) === 1 && !usedAnswers.has(t.key)), random)
       .sort((a, b) => Math.min(b.word.length, 12) - Math.min(a.word.length, 12));
     for (const a of answerCandidates) {
-      const distractors = shuffle([...pool.values()].filter(w => !sentenceKeys.has(w.key) && wordScript(w.word) === wordScript(a.word)), random)
+      const blank = blankFor(s.text,a), blankKey=sourceSentenceKey(blank);
+      const supported=blankAnswers.get(blankKey);
+      if(mode==='cloze'&&(supported!==a.key||seenBlanks.has(blankKey)))continue;
+      const replace=w=>s.text.slice(0,a.start)+w.word+s.text.slice(a.end);
+      // In either mode, a competing option that appears verbatim in the
+      // source is not a fair wrong answer. Filter before ranking/slicing.
+      const distractors = shuffle([...pool.values()].filter(w => !sentenceKeys.has(w.key) &&
+        wordScript(w.word) === wordScript(a.word) && !(supported instanceof Set && supported.has(w.key))), random)
         .sort((x, y) => { const score = w => (suffix(w.word) === suffix(a.word) ? 0 : 3) + Math.abs(w.word.length - a.word.length); return score(x) - score(y); }).slice(0, 3);
-      if (distractors.length < 2) continue;
-      const blank = s.text.slice(0, a.start) + '_____' + s.text.slice(a.end);
-      const replacements = distractors.map(w => w.word);
-      const answer = mode === 'cloze' ? a.word : s.text;
-      const wrong = mode === 'cloze' ? replacements : replacements.map(w => s.text.slice(0, a.start) + w + s.text.slice(a.end));
-      // Concept distractors cannot be other exact statements found in the supplied text.
-      const valid = mode === 'concept' ? wrong.filter(w => !candidates.some(x => normalize(x.text) === normalize(w))) : wrong;
-      if (valid.length < 2) continue;
+      if(distractors.length<2)continue;
+      const answer=mode==='cloze'?a.word:s.text;
+      const valid=mode==='cloze'?distractors.map(w=>w.word):distractors.map(replace);
       const choices = shuffle([answer, ...valid], random);
       result.push({
         id: result.length + 1,
@@ -106,7 +132,7 @@ export function generateQuiz(input, { count = 5, mode = 'cloze', seed } = {}) {
         choices, answerIndex: choices.indexOf(answer), answer,
         source: { text: s.text, page: s.page },
       });
-      seenSentences.add(sentenceKey);
+      seenSentences.add(sentenceKey);seenBlanks.add(blankKey);
       usedAnswers.add(a.key);
       break;
     }
@@ -142,13 +168,11 @@ export function formatQuizMarkdown(quiz, { includeAnswers = true } = {}) {
 export function generateFlashcards(input, { count = 10, seed } = {}) {
   if (!Number.isInteger(count) || count < 1 || count > 50) throw new RangeError('count must be 1–50');
   const pages = normalizePages(input), random = rngFrom(seed);
-  const definitions = [], blanks = [], seen = new Set();
-  for (const p of pages) {
-    for (const raw of p.text.split(/(?<=[.!?])\s+|\n+/u)) {
-      const sentence = raw.trim(), key = normalize(sentence);
-      if (sentence.length < 18 || sentence.length > 350 || /https?:\/\/|www\.|_{3,}|\?$/.test(sentence) || seen.has(key)) continue;
-      const words = tokens(sentence);
-      if (words.length < 4) continue;
+  const definitions = [], blanks = [], seen = new Set(), seenBlanks=new Set();
+  const {candidates,blankAnswers}=sourceCandidates(pages);
+  for (const p of candidates) {
+      const sentence=p.text,key=sourceSentenceKey(sentence),words=p.words;
+      if(seen.has(key))continue;
       seen.add(key);
       const source = { text: sentence, page: p.page };
       const def = sentence.match(/^([\p{L}\p{M}][\p{L}\p{M}‘’ʻʼ' -]{1,79})\s+[—–]\s+(.+)$/u);
@@ -158,11 +182,14 @@ export function generateFlashcards(input, { count = 10, seed } = {}) {
       }
       const counts = new Map();
       for (const token of words) counts.set(token.key, (counts.get(token.key) || 0) + 1);
-      const candidates = shuffle(words.filter(w => good(w) && counts.get(w.key) === 1), random)
-        .sort((a,b) => Math.min(b.word.length,12)-Math.min(a.word.length,12));
-      const a = candidates[0];
-      if (a) blanks.push({ kind:'cloze', front:sentence.slice(0,a.start)+'_____'+sentence.slice(a.end), back:a.word, source });
-    }
+      const options=shuffle(words.filter(w=>good(w)&&counts.get(w.key)===1&&blankAnswers.get(sourceSentenceKey(blankFor(sentence,w)))===w.key&&!seenBlanks.has(sourceSentenceKey(blankFor(sentence,w)))),random)
+        .sort((a,b)=>Math.min(b.word.length,12)-Math.min(a.word.length,12));
+      const a=options[0];
+      if(a){
+        const front=blankFor(sentence,a);
+        seenBlanks.add(sourceSentenceKey(front));
+        blanks.push({kind:'cloze',front,back:a.word,source});
+      }
   }
   return [...shuffle(definitions,random), ...shuffle(blanks,random)].slice(0,count).map((card,i)=>({id:i+1,...card}));
 }
