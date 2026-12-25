@@ -75,6 +75,10 @@ Dars matnini kiriting yoki TXT tanlang, savol/kartochka sonini belgilang va **Ka
 - O‘qituvchi test savol va variantlarini tahrirlashi, bitta to‘g‘ri javob belgilashi mumkin. Asl manba o‘zgarmaydi; tahrir o‘qituvchi tomonidan tekshirilishi kerak. Saqlash mashq natijalarini qayta boshlaydi.
 - Test varag‘i hamda javoblar kalitini alohida chop eting (brauzerning Print/PDF funksiyasi). Eksport to‘liq test uchun, o‘quvchi javoblari eksport qilinmaydi.
 
+## Hujjatlar va slaydlar / Study documents
+
+**[Slayd, referat, mustaqil ish va dars rejasi](https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/study/index.html)**. Kiritilgan matn yoki TXT faylidan qoralama va aniq manba parchalari yaratiladi. Slaydlar PowerPoint (PPTX); referat, mustaqil ish va dars rejasi Word (DOCX) sifatida tahrirlanadi. HTML va TXT variantlari ham mavjud. Bu shablonlar generativ AI yoki internet tadqiqoti emas: manbalarni, tahlil va xulosalarni foydalanuvchi tekshiradi va to‘ldiradi. Ma’lumotlar qurilmada qoladi; yuklab olinmasa saqlanmaydi.
+
 ## Cheklovlar / Limitations
 
 - The tool reads PDFs with an embedded text layer, not scanned images. Use OCR separately for scanned PDFs. Password-protected PDFs are not bypassed.

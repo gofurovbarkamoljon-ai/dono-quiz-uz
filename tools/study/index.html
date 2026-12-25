@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Manba asosida tahrirlanadigan taqdimot, referat, mustaqil ish va dars rejasi.">
+  <title>DONO Quiz Uz — Hujjat va slaydlar</title>
+  <link rel="stylesheet" href="./study.css">
+  <script defer src="./core.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Asosiy navigatsiya"><a href="../../index.html">← DONO Quiz Uz</a></nav>
+    <header><div class="mark" aria-hidden="true">D</div><div><p class="eyebrow">DONO QUIZ UZ • TA’LIM VOSITALARI</p><h1>Hujjat va slaydlar</h1><p class="sub">Manbangizdan tahrirlanadigan qoralama tuzing. Fayllar qurilmadan tashqariga yuborilmaydi, akkaunt yoki API kaliti kerak emas.</p></div></header>
+    <section class="panel" aria-labelledby="input-heading">
+      <h2 id="input-heading">1. Hujjat asosini kiriting</h2>
+      <div class="grid">
+        <label>Hujjat turi<select id="mode"><option value="slides">Taqdimot (PPTX / HTML)</option><option value="referat">Referat (DOCX / HTML)</option><option value="independent">Mustaqil ish (DOCX / HTML)</option><option value="lesson">Dars rejasi (DOCX / HTML)</option></select></label>
+        <label>Mavzu <span class="required">(majburiy)</span><input id="title" maxlength="150" placeholder="Masalan: Fotosintez" required></label>
+        <label>Tayyorladi (ixtiyoriy)<input id="author" maxlength="120" autocomplete="off"></label>
+        <label>Manba nomi / muallifi / sahifa / URL (ixtiyoriy)<input id="sourceLabel" maxlength="300" autocomplete="off" placeholder="Manbaga oid ma’lumotlarni o‘zingiz kiriting"></label>
+      </div>
+      <label for="source">Dars yoki manba matni</label>
+      <textarea id="source" maxlength="150000" rows="9" placeholder="O‘zingizga tegishli yoki foydalanishga ruxsat berilgan matnni kiriting."></textarea>
+      <div class="grid">
+        <label>TXT fayldan o‘qish (ixtiyoriy)<input id="file" type="file" accept=".txt,text/plain"></label>
+        <label id="countLabel">Mazmun slaydlari / manba parchalari soni (dars rejasi: 4 tagacha)<select id="count"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option><option value="12">12</option></select></label>
+      </div>
+      <p class="sub">Taqdimot kamida bitta to‘liq mazmunli gap talab qiladi. Boshqa hujjatlarni manbasiz ham bo‘sh reja sifatida tuzish mumkin. Matnli PDF’dan avval matnni ko‘chirib kiriting; skanerlangan PDF va OCR bu sahifada yo‘q.</p>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div class="actions"><button id="generate" type="button">Qoralama tuzish</button><button id="sample" class="secondary" type="button">Namunani yuklash</button></div>
+    </section>
+    <section class="panel" id="editor" hidden aria-labelledby="editor-heading">
+      <h2 id="editor-heading">2. Qoralamani tahrirlang</h2>
+      <p id="draftNote" class="sub"></p>
+      <div id="sections"></div>
+      <button id="add" type="button" class="secondary">+ Bo‘lim qo‘shish</button>
+      <p class="note">Manba parchasi aynan kiritgan matningizdan olingan va tahrirlanmaydi. Sarlavha va asosiy matnni erkin o‘zgartiring. Manba satriga haqiqiy bibliografiyani o‘zingiz yozing.</p>
+    </section>
+    <section class="panel" id="exports" hidden aria-labelledby="export-heading">
+      <h2 id="export-heading">3. Hujjatni saqlang</h2>
+      <div class="actions">
+        <button id="office" type="button">PPTX yuklash</button>
+        <button id="downloadHtml" class="secondary" type="button">HTML yuklash</button>
+        <button id="downloadText" class="secondary" type="button">TXT yuklash</button>
+      </div>
+      <p class="sub">Office fayli oddiy tahrirlanadigan maketda bo‘ladi. HTML faylni brauzerda ochib, chop etish menyusidan PDF sifatida saqlashingiz mumkin. Taqdimot HTML’da oldingi/keyingi slaydga havolalar mavjud.</p>
+      <p id="exportStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+    <aside class="panel limits" aria-label="Muhim cheklovlar"><h2>Halol foydalanish</h2><p>Vosita generativ AI emas: faqat berilgan matndan aniq parchalar ajratadi va andoza ochadi. Referat, mustaqil ish, xulosa yoki o‘qituvchi rejasini mustaqil tekshirib, to‘ldiring. Manbalarni o‘ylab topmaydi. Ilova ma’lumotlar bazasida yoki brauzer omborida saqlamaydi; eksport qiling.</p></aside>
+    <footer>MIT litsenziyasi · Ochiq kodli mahalliy ta’lim vositasi · DONO Quiz Uz</footer>
+  </main>
+</body>
+</html>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2026-12-25
+
+- Added local editable slide, referat, independent-study and lesson-plan drafts.
+- Actual PPTX/DOCX, standalone HTML and TXT exports with verbatim source snippets.
+- Main navigation and demo server routes for new tools; no upload, storage or paid service.
+
 ## 0.4.0 — 2026-12-25
 
 - Retry missed/unanswered quiz questions and track session-only mastery.
