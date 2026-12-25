@@ -71,7 +71,7 @@ Dars matnini kiriting, TXT, matn qatlamli PDF yoki DOCX tanlang, savol/kartochka
 
 ## Atamalar lug‘ati / Source glossary
 
-**Atamalar lug‘ati** tugmasi matndagi tire bilan ajratilgan ta’riflarni asl shaklda ko‘rsatadi. Qo‘shimcha so‘zlar takrorlanishiga ko‘ra tanlanadi va manbadagi asl gap bilan beriladi, ular tayyor ta’rif emas. PDF sahifalari ko‘rsatiladi; DOCX va oddiy matnga sahifa raqami o‘ylab topilmaydi. TXT shaklida yuklab olish mumkin. Manbani almashtirsangiz lug‘at tozalanadi.
+**Atamalar lug‘ati** tugmasi matndagi tire bilan ajratilgan ta’riflarni asl shaklda ko‘rsatadi. Qo‘shimcha so‘zlar takrorlanishiga ko‘ra tanlanadi va manbadagi asl gap bilan beriladi, ular tayyor ta’rif emas. Lug‘at oddiy yordamchi fe’llarni ajratib tashlaydi, manbadagi haqiqiy ta’riflarni o‘zgartirmaydi. PDF sahifalari ko‘rsatiladi; DOCX va oddiy matnga sahifa raqami o‘ylab topilmaydi. TXT shaklida yuklab olish mumkin. Manbani almashtirsangiz lug‘at tozalanadi.
 
 ## Mashq va o‘qituvchi vositalari / Practice and teacher tools
 
