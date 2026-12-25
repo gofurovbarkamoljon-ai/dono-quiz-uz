@@ -77,7 +77,7 @@ Dars matnini kiriting, TXT, matn qatlamli PDF yoki DOCX tanlang, savol/kartochka
 
 - Testni yechgach, xato va javobsiz savollarni qayta mashq qiling. O‘zlashtirilgan savollar soni va urinishlar faqat joriy sahifa xotirasida turadi; sahifa yangilanganda natija saqlanmaydi.
 - O‘qituvchi test savol va variantlarini tahrirlashi, bitta to‘g‘ri javob belgilashi mumkin. Asl manba o‘zgarmaydi; tahrir o‘qituvchi tomonidan tekshirilishi kerak. Saqlash mashq natijalarini qayta boshlaydi.
-- Test varag‘i hamda javoblar kalitini alohida chop eting (brauzerning Print/PDF funksiyasi). Eksport to‘liq test uchun, o‘quvchi javoblari eksport qilinmaydi.
+- Test varag‘i hamda javoblar kalitini alohida chop eting (brauzerning Print/PDF funksiyasi). Eksport to‘liq test uchun, o‘quvchi javoblari eksport qilinmaydi. Onlayn yoki mahalliy to‘liq versiyada **Test varag‘i (Word)** va **Javoblar kaliti (Word)** tugmalari orqali ikkita alohida tahrirlanadigan DOCX fayl yuklanadi. Bitta HTML oflayn nusxada chop etish/Markdown ishlaydi.
 
 ## Hujjatlar va slaydlar / Study documents
 
