@@ -69,6 +69,10 @@ Each question includes the candidate choices, zero-based correct answer index, e
 
 Dars matnini kiriting, TXT, matn qatlamli PDF yoki DOCX tanlang, savol/kartochka sonini belgilang va **Kartochkalar tuzish** tugmasini bosing. Ta’rif yoki gapdagi so‘zni yoddan eslang, so‘ng javobni ko‘rsating. Kartochkalar manba matnidan olinadi; avtomatik fakt tekshirish yoki generativ AI emas. PDF’dan ajratilgan savol va kartochkalarda manba sahifa raqami ham saqlanadi. Yangi matn kiritilsa eski kartochkalar tozalanadi.
 
+## Atamalar lug‘ati / Source glossary
+
+**Atamalar lug‘ati** tugmasi matndagi tire bilan ajratilgan ta’riflarni asl shaklda ko‘rsatadi. Qo‘shimcha so‘zlar takrorlanishiga ko‘ra tanlanadi va manbadagi asl gap bilan beriladi, ular tayyor ta’rif emas. PDF sahifalari ko‘rsatiladi; DOCX va oddiy matnga sahifa raqami o‘ylab topilmaydi. TXT shaklida yuklab olish mumkin. Manbani almashtirsangiz lug‘at tozalanadi.
+
 ## Mashq va o‘qituvchi vositalari / Practice and teacher tools
 
 - Testni yechgach, xato va javobsiz savollarni qayta mashq qiling. O‘zlashtirilgan savollar soni va urinishlar faqat joriy sahifa xotirasida turadi; sahifa yangilanganda natija saqlanmaydi.

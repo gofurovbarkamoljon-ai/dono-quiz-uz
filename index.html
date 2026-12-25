@@ -14,15 +14,18 @@
 }
 
 .tool-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;background:#191f31;border:1px solid #36405b;border-radius:12px;margin-bottom:20px}.tool-links a{color:#d5d0ff;font-weight:750;text-decoration:underline;overflow-wrap:anywhere}.tool-links a:focus-visible{outline:3px solid #b5a5ff;outline-offset:4px}
+
+.glossary-row{padding:12px 0;border-bottom:1px solid #414c67;overflow-wrap:anywhere}.glossary-row:last-child{border:0}.glossary-row dt{font-size:1.1rem;font-weight:750;color:#d5d0ff}.glossary-row dd{margin:0}.glossary-row p{margin:6px 0}
 </style></head>
 <body><main><header><div class="mark">D</div><div><p class="eyebrow">OCHIQ KODLI TA’LIM MODULI</p><h1>DONO Quiz Uz</h1><p class="sub">Matn, PDF va Word’dan manbali testlar va o‘quv kartochkalari. Ma’lumotlar qurilmangizda qoladi.</p></div></header>
 <nav class="tool-links" aria-label="Qo‘shimcha ta’lim vositalari"><a id="studyTools" href="https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/study/index.html">📄 Slayd, referat, mustaqil ish va dars rejasi</a><a id="convertTools" href="https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/conversion/index.html">↔ PDF va Word (matn)</a><span class="sub">Hujjat, taqdimot va matn konvertori alohida vositalarda ochiladi.</span></nav>
 <section class="panel"><h2>1. Dars materialini kiriting</h2><p class="sub" id="standaloneNotice" hidden>Bu yuklab olingan bitta HTML fayli matn va TXT uchun. PDF yoki DOCX import uchun onlayn DONO Quiz Uz yoki mahalliy to‘liq versiyani ishlating.</p><label>Dars matni<textarea id="lesson" rows="9" placeholder="Kamida bir necha to‘liq gap kiriting..."></textarea></label>
-<div class="controls"><label><span id="fileLabel">TXT, PDF yoki DOCX fayl</span><input type="file" id="file" accept=".txt,.pdf,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><label>Savol / kartochka soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><button id="generate">Test tuzish</button> <button id="makeCards" class="secondary">Kartochkalar tuzish</button> <button id="example" class="secondary">Namunaviy dars</button> <button id="examplePdf" class="secondary" hidden>Namunaviy PDF</button> <button id="exampleDocx" class="secondary" hidden>Namunaviy Word</button><p class="sub">PDF ichida matn qatlami bo‘lishi kerak; skanerlangan sahifalar uchun OCR kerak. Word (DOCX) asosiy matni olinadi, asl maket va sahifa raqamlari tiklanmaydi; .doc va .docm qo‘llanmaydi. Fayllar serverga yuborilmaydi.</p></section>
+<div class="controls"><label><span id="fileLabel">TXT, PDF yoki DOCX fayl</span><input type="file" id="file" accept=".txt,.pdf,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><label>Savol / kartochka / atama soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><button id="generate">Test tuzish</button> <button id="makeCards" class="secondary">Kartochkalar tuzish</button> <button id="makeGlossary" class="secondary">Atamalar lug‘ati</button> <button id="example" class="secondary">Namunaviy dars</button> <button id="examplePdf" class="secondary" hidden>Namunaviy PDF</button> <button id="exampleDocx" class="secondary" hidden>Namunaviy Word</button><p class="sub">PDF ichida matn qatlami bo‘lishi kerak; skanerlangan sahifalar uchun OCR kerak. Word (DOCX) asosiy matni olinadi, asl maket va sahifa raqamlari tiklanmaydi; .doc va .docm qo‘llanmaydi. Fayllar serverga yuborilmaydi.</p></section>
 <section class="panel" id="quiz" hidden><h2>2. Testni yeching</h2><form id="answers"></form><div id="result" role="status" aria-live="polite"></div><p class="sub" id="practiceProgress" role="status" aria-live="polite"></p><div class="controls"><button type="button" id="retryMistakes" hidden>Xato / javobsiz savollarni qayta mashq qilish</button><button type="button" id="restartPractice" class="secondary">Hammasini qayta boshlash</button></div><p class="sub">Mashq natijasi faqat shu ochiq sahifada turadi. Eksport va chop etish to‘liq test uchun.</p><div class="controls"><button id="download" class="secondary">JSON eksport</button><button id="questions" class="secondary">Test varag‘i (Markdown)</button><button id="key" class="secondary">Javoblar bilan (Markdown)</button></div><div class="controls"><button type="button" id="editTeacher" class="secondary" aria-controls="teacherEditor" aria-expanded="false">O‘qituvchi: savollarni tahrirlash</button><button type="button" id="printWorksheet" class="secondary">Test varag‘ini chop etish</button><button type="button" id="printKey" class="secondary">Alohida javoblar kalitini chop etish</button></div></section>
 <section class="panel" id="teacherEditor" hidden aria-labelledby="teacherHeading"><h2 id="teacherHeading">O‘qituvchi tahriri</h2><p class="sub">Savol, variant va to‘g‘ri javobni tekshiring. Tahrir asl manba gapini o‘zgartirmaydi; yangi mazmun uchun o‘qituvchi javobgar. Saqlash mashq natijalarini tozalaydi.</p><form id="teacherForm"><div id="teacherQuestions"></div><p id="teacherStatus" role="status" aria-live="polite"></p><button type="submit">Tahrirlarni saqlash</button> <button type="button" id="cancelTeacher" class="secondary">Bekor qilish</button></form></section>
 <section id="printArea" aria-hidden="true"><pre id="printText"></pre></section>
 <section class="panel" id="cards" hidden aria-labelledby="cardHeading"><h2 id="cardHeading">O‘quv kartochkalari</h2><p id="cardProgress" role="status" aria-live="polite"></p><p class="sub" id="cardKind"></p><p id="cardFront" class="card-front"></p><button id="revealCard" aria-controls="cardBack" aria-expanded="false">Javobni ko‘rsatish</button><div id="cardBack" hidden aria-live="polite"><p id="cardAnswer" class="correct"></p><p id="cardSource" class="sub"></p></div><div class="controls"><button id="prevCard" class="secondary">Oldingi</button><button id="nextCard" class="secondary">Keyingi</button></div><p class="sub">Kartochkalar faqat berilgan matndan olinadi. Javobni ochishdan oldin eslab ko‘ring.</p></section>
+<section class="panel" id="glossary" hidden aria-labelledby="glossaryHeading"><h2 id="glossaryHeading">Atamalar lug‘ati</h2><p id="glossaryProgress" role="status" aria-live="polite"></p><p class="sub">Aniq ta’riflar asl matndan olinadi. Qolgan so‘zlar faqat manba konteksti; ular tayyor ta’rif emas.</p><dl id="glossaryList"></dl><button type="button" id="downloadGlossary" class="secondary">Lug‘atni TXT yuklash</button></section>
 <footer>MIT litsenziyasi · PDF.js ixtiyoriy kutubxona · Savollarni o‘qituvchi tekshirishi tavsiya etiladi.</footer></main><script type="module">/**
  * DONO Quiz Uz. Source-grounded, local multiple-choice quiz generation.
  * No AI service, account, network request, or student data storage is required.
@@ -89,7 +92,7 @@ function blankFor(sentence, token) {
 }
 // A template that occurs with different answers in the supplied material is
 // inherently ambiguous. A single-answer question/card must not use that blank.
-function sourceCandidates(pages) {
+function sourceCandidates(pages,{indexBlanks=true}={}) {
   const candidates=[],blankAnswers=new Map();
   for(const p of pages){
     for(const raw of p.text.split(/(?<=[.!?])\s+|\n+/u)){
@@ -97,6 +100,7 @@ function sourceCandidates(pages) {
       if(text.length<18||text.length>350||/https?:\/\/|www\.|_{3,}|\?$/.test(text))continue;
       const words=tokens(text);if(words.length<4)continue;
       candidates.push({text,page:p.page,words});
+      if(!indexBlanks)continue;
       for(const token of words){
         const key=sourceSentenceKey(blankFor(text,token));
         if(!blankAnswers.has(key))blankAnswers.set(key,token.key);
@@ -185,6 +189,50 @@ function formatQuizMarkdown(quiz, { includeAnswers = true } = {}) {
   return '# DONO Quiz Uz — test\n\n'+questions+(includeAnswers?'\n\n## Javoblar va manbalar\n\n'+answers:'')+'\n';
 }
 
+function definitionParts(sentence) {
+  const def=sentence.match(/^([\p{L}\p{M}][\p{L}\p{M}‘’ʻʼ' -]{1,79})\s+[—–]\s+(.+)$/u);
+  if(def&&def[2].trim().length>=8&&tokens(def[1]).length<=8&&tokens(def[2]).length>=3)
+    return {term:def[1].trim(),definition:def[2].trim()};
+  return null;
+}
+
+/** Source-only glossary. Definitions are copied, never authored.
+ * Other words are candidate study terms with exact context, NOT definitions.
+ * Frequencies count distinct eligible source sentences, not whole-document word counts.
+ */
+function generateGlossary(input,{count=10}={}){
+  if(!Number.isInteger(count)||count<1||count>50)throw new RangeError('count must be 1–50');
+  const pages=normalizePages(input),{candidates}=sourceCandidates(pages,{indexBlanks:false});
+  const definitions=[],seen=new Set(),definedWords=new Set(),words=new Map();
+  for(const item of candidates){
+    const key=sourceSentenceKey(item.text);
+    if(seen.has(key))continue;seen.add(key);
+    const source={text:item.text,page:item.page};
+    const def=definitionParts(item.text);
+    if(def){
+      definitions.push({kind:'definition',term:def.term,definition:def.definition,source});
+      for(const token of tokens(def.term))definedWords.add(token.key);
+    }
+    const used=new Set();
+    for(const w of item.words){
+      if(!good(w)||used.has(w.key))continue;used.add(w.key);
+      const prior=words.get(w.key);
+      if(prior)prior.sentenceCount++;
+      else words.set(w.key,{kind:'context',term:w.word,sentenceCount:1,source});
+    }
+  }
+  const contextual=[...words.entries()].filter(([key])=>!definedWords.has(key)).map(([,row])=>row)
+    .sort((a,b)=>b.sentenceCount-a.sentenceCount||Math.min(b.term.length,12)-Math.min(a.term.length,12));
+  return [...definitions,...contextual].slice(0,count);
+}
+function formatGlossaryText(items){
+  if(!Array.isArray(items))throw new TypeError('Expected glossary array');
+  return 'DONO Quiz Uz — Atamalar lug‘ati\n\n'+items.map((item,i)=>{
+    const page=item.source?.page?' ('+item.source.page+'-sahifa)':'';
+    return (i+1)+'. '+item.term+'\n'+(item.kind==='definition'?'Matndagi ta’rif: '+item.definition:'Matndagi so‘z (ta’rif emas) · '+item.sentenceCount+' xil gapda')+'\nManba'+page+': '+item.source.text;
+  }).join('\n\n')+'\n';
+}
+
 /**
  * Source-backed study cards. Explicit dash definitions are prioritized;
  * other cards hide a distinctive word from the original sentence.
@@ -200,9 +248,9 @@ function generateFlashcards(input, { count = 10, seed } = {}) {
       if(seen.has(key))continue;
       seen.add(key);
       const source = { text: sentence, page: p.page };
-      const def = sentence.match(/^([\p{L}\p{M}][\p{L}\p{M}‘’ʻʼ' -]{1,79})\s+[—–]\s+(.+)$/u);
-      if (def && def[2].trim().length >= 8 && tokens(def[1]).length <= 8 && tokens(def[2]).length >= 3) {
-        definitions.push({ kind:'definition', front:def[1].trim(), back:def[2].trim(), source });
+      const def=definitionParts(sentence);
+      if(def){
+        definitions.push({kind:'definition',front:def.term,back:def.definition,source});
         continue;
       }
       const counts = new Map();
@@ -379,7 +427,7 @@ function examplePdfBytes() {
 
 
 const $ = id => document.getElementById(id);
-let cards = [], cardIndex = 0;
+let cards = [], cardIndex = 0, glossary=[];
 let pages = null, quiz = [], fullQuiz = [], activeUrl = null, sourceRevision = 0;
 let masteredIds = [], roundCount = 0, retryQuestions = null, roundGraded = false;
 let answerInputs = [], submitAnswer = null, teacherFields = [];
@@ -419,6 +467,8 @@ function changeSource() {
   pages = null;
   resetQuiz();
   resetCards();
+  resetGlossary();
+  $('makeGlossary').disabled=false;
   $('generate').disabled = false;
   $('makeCards').disabled = false;
 }
@@ -451,7 +501,7 @@ async function readLesson(kind, read, size=0) {
   changeSource();
   const revision = sourceRevision;
   $('lesson').value = '';
-  $('generate').disabled = true; $('makeCards').disabled = true;
+  $('generate').disabled = true; $('makeCards').disabled = true; $('makeGlossary').disabled=true;
   $('status').textContent = 'Fayl o‘qilmoqda…';
   const current=()=>revision===sourceRevision;
   try {
@@ -491,7 +541,7 @@ async function readLesson(kind, read, size=0) {
     const safe=/^(PDF|DOCX|TXT|Bir faylli|Faqat TXT|Matn |Bu oddiy|Bu brauzer|Murakkab|Shifrlangan|ZIP|XML)/.test(m);
     $('status').textContent=e.name==='PasswordException'?'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.':safe?m.slice(0,220):'Fayl o‘qilmadi. Format va brauzerni tekshiring yoki matn kiriting.';
   } finally{
-    if(current()){ $('generate').disabled=false; $('makeCards').disabled=false; $('file').value=''; }
+    if(current()){ $('generate').disabled=false; $('makeCards').disabled=false; $('makeGlossary').disabled=false; $('file').value=''; }
   }
 }
 $('file').addEventListener('change', async()=>{
@@ -646,4 +696,29 @@ $('revealCard').onclick=()=>{
 };
 $('prevCard').onclick=()=>{if(cardIndex>0){cardIndex--;renderCard();}};
 $('nextCard').onclick=()=>{if(cardIndex<cards.length-1){cardIndex++;renderCard();}};
+
+
+// Glossary is source-bound and never stored. All user-provided text uses
+// textContent; DOCX sources do not invent page numbers.
+function resetGlossary(){
+  glossary=[];$('glossary').hidden=true;$('glossaryList').replaceChildren();$('glossaryProgress').textContent='';
+}
+$('makeGlossary').onclick=()=>{
+  resetGlossary();
+  try{
+    glossary=generateGlossary(pages||$('lesson').value,{count:Number($('count').value)});
+    $('status').textContent=glossary.length?glossary.length+' ta atama tayyor.':'Atamalar uchun yetarli to‘liq gaplar yo‘q.';
+    if(!glossary.length)return;
+    $('glossary').hidden=false;
+    $('glossaryProgress').textContent=glossary.filter(x=>x.kind==='definition').length+' ta aniq ta’rif, '+glossary.filter(x=>x.kind==='context').length+' ta kontekstli so‘z.';
+    for(const row of glossary){
+      const item=document.createElement('div'),title=document.createElement('dt'),details=document.createElement('dd'),kind=document.createElement('p'),source=document.createElement('p');
+      item.className='glossary-row';title.textContent=row.term;
+      kind.textContent=row.kind==='definition'?'Matndagi ta’rif: '+row.definition:'Matnda uchragan so‘z (ta’rif emas) · '+row.sentenceCount+' xil gapda';
+      source.className='sub';source.textContent='Manba'+(row.source.page?' ('+row.source.page+'-sahifa)':'')+': '+row.source.text;
+      details.append(kind,source);item.append(title,details);$('glossaryList').append(item);
+    }
+  }catch(e){$('status').textContent=e.message;resetGlossary();}
+};
+$('downloadGlossary').onclick=()=>{if(glossary.length)saveOutput(formatGlossaryText(glossary),'text/plain;charset=utf-8','dono-atamalar.txt');};
 </script></body></html>

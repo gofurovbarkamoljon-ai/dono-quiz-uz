@@ -1,7 +1,7 @@
-import { generateQuiz, formatQuizMarkdown, generateFlashcards, gradePracticeRound, editQuizQuestions, formatQuizPrint } from '../src/quiz.mjs';
+import { generateQuiz, formatQuizMarkdown, generateFlashcards, generateGlossary, formatGlossaryText, gradePracticeRound, editQuizQuestions, formatQuizPrint } from '../src/quiz.mjs';
 import { extractPdfPages, pdfModuleUrls, examplePdfBytes, conversionCoreUrl } from '../src/pdf.mjs';
 const $ = id => document.getElementById(id);
-let cards = [], cardIndex = 0;
+let cards = [], cardIndex = 0, glossary=[];
 let pages = null, quiz = [], fullQuiz = [], activeUrl = null, sourceRevision = 0;
 let masteredIds = [], roundCount = 0, retryQuestions = null, roundGraded = false;
 let answerInputs = [], submitAnswer = null, teacherFields = [];
@@ -41,6 +41,8 @@ function changeSource() {
   pages = null;
   resetQuiz();
   resetCards();
+  resetGlossary();
+  $('makeGlossary').disabled=false;
   $('generate').disabled = false;
   $('makeCards').disabled = false;
 }
@@ -73,7 +75,7 @@ async function readLesson(kind, read, size=0) {
   changeSource();
   const revision = sourceRevision;
   $('lesson').value = '';
-  $('generate').disabled = true; $('makeCards').disabled = true;
+  $('generate').disabled = true; $('makeCards').disabled = true; $('makeGlossary').disabled=true;
   $('status').textContent = 'Fayl o‘qilmoqda…';
   const current=()=>revision===sourceRevision;
   try {
@@ -113,7 +115,7 @@ async function readLesson(kind, read, size=0) {
     const safe=/^(PDF|DOCX|TXT|Bir faylli|Faqat TXT|Matn |Bu oddiy|Bu brauzer|Murakkab|Shifrlangan|ZIP|XML)/.test(m);
     $('status').textContent=e.name==='PasswordException'?'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.':safe?m.slice(0,220):'Fayl o‘qilmadi. Format va brauzerni tekshiring yoki matn kiriting.';
   } finally{
-    if(current()){ $('generate').disabled=false; $('makeCards').disabled=false; $('file').value=''; }
+    if(current()){ $('generate').disabled=false; $('makeCards').disabled=false; $('makeGlossary').disabled=false; $('file').value=''; }
   }
 }
 $('file').addEventListener('change', async()=>{
@@ -268,3 +270,28 @@ $('revealCard').onclick=()=>{
 };
 $('prevCard').onclick=()=>{if(cardIndex>0){cardIndex--;renderCard();}};
 $('nextCard').onclick=()=>{if(cardIndex<cards.length-1){cardIndex++;renderCard();}};
+
+
+// Glossary is source-bound and never stored. All user-provided text uses
+// textContent; DOCX sources do not invent page numbers.
+function resetGlossary(){
+  glossary=[];$('glossary').hidden=true;$('glossaryList').replaceChildren();$('glossaryProgress').textContent='';
+}
+$('makeGlossary').onclick=()=>{
+  resetGlossary();
+  try{
+    glossary=generateGlossary(pages||$('lesson').value,{count:Number($('count').value)});
+    $('status').textContent=glossary.length?glossary.length+' ta atama tayyor.':'Atamalar uchun yetarli to‘liq gaplar yo‘q.';
+    if(!glossary.length)return;
+    $('glossary').hidden=false;
+    $('glossaryProgress').textContent=glossary.filter(x=>x.kind==='definition').length+' ta aniq ta’rif, '+glossary.filter(x=>x.kind==='context').length+' ta kontekstli so‘z.';
+    for(const row of glossary){
+      const item=document.createElement('div'),title=document.createElement('dt'),details=document.createElement('dd'),kind=document.createElement('p'),source=document.createElement('p');
+      item.className='glossary-row';title.textContent=row.term;
+      kind.textContent=row.kind==='definition'?'Matndagi ta’rif: '+row.definition:'Matnda uchragan so‘z (ta’rif emas) · '+row.sentenceCount+' xil gapda';
+      source.className='sub';source.textContent='Manba'+(row.source.page?' ('+row.source.page+'-sahifa)':'')+': '+row.source.text;
+      details.append(kind,source);item.append(title,details);$('glossaryList').append(item);
+    }
+  }catch(e){$('status').textContent=e.message;resetGlossary();}
+};
+$('downloadGlossary').onclick=()=>{if(glossary.length)saveOutput(formatGlossaryText(glossary),'text/plain;charset=utf-8','dono-atamalar.txt');};
