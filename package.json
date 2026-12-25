@@ -1,6 +1,6 @@
 {
   "name": "dono-quiz-uz",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Privacy-first Uzbek quiz generator from lesson text and text-layer PDFs.",
   "type": "module",
   "license": "MIT",

@@ -6,11 +6,11 @@ DONO Quiz Uz is an open-source, privacy-first toolkit for creating practice ques
 
 ## Ochiq veb-dastur / Live web app
 
-**[DONO Quiz Uz’ni brauzerda ishlatish](https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/)**. Hisob yoki o‘rnatish shart emas; matn va TXT fayldan test tuzish qurilmada bajariladi. Feedback: [GitHub Issues](https://github.com/gofurovbarkamoljon-ai/dono-quiz-uz/issues).
+**[DONO Quiz Uz’ni brauzerda ishlatish](https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/)**. Hisob yoki o‘rnatish shart emas; matn, TXT yoki matn qatlamli PDF fayldan test tuzish qurilmada bajariladi. PDF importni **Namunaviy PDF** bilan ham sinab ko‘ring. Feedback: [GitHub Issues](https://github.com/gofurovbarkamoljon-ai/dono-quiz-uz/issues).
 
 ## Tezkor oflayn demo / One-file demo
 
-**[Oflayn HTML faylini ochish yoki yuklab olish](demo/standalone.html)**. Faylni yuklab olib brauzeringizda oching: Node.js, hisob va internet kerak emas. Bu bir faylli demo TXT va bevosita matn bilan ishlaydi. PDF uchun to‘liq Node.js demo ishlatiladi.
+**[Oflayn HTML faylini ochish yoki yuklab olish](demo/standalone.html)**. Faylni yuklab olib brauzeringizda oching: Node.js, hisob va internet kerak emas. Yuklab olingan bir faylli HTML internet bo‘lmasa TXT va bevosita matn bilan ishlaydi. PDF uchun onlayn sayt yoki mahalliy to‘liq demo ishlatiladi: PDF.js yordamchi fayllari saytning o‘zidan yuklanadi.
 
 ## Imkoniyatlar / Features
 
@@ -18,7 +18,7 @@ DONO Quiz Uz is an open-source, privacy-first toolkit for creating practice ques
 - Bo‘sh joyni to‘ldirish (cloze) va manbaga mos fikrni tanlash (concept).
 - Har bir javobning asl gapini va PDF sahifa raqamini ko‘rsatadi.
 - O‘quv kartochkalari: matndagi tire bilan ajratilgan ta’riflar va bo‘sh joyli gaplar; javobni oching, manbasini tekshiring, oldingi/keyingi kartochkaga o‘ting. Hech qanday o‘quvchi ma’lumoti saqlanmaydi.
-- Matnli PDF faylni qurilmada o‘qish (optional PDF.js dependency); fayl serverga yuborilmaydi.
+- Matn qatlamli PDF faylni bevosita brauzerda o‘qish (saytning o‘zidagi PDF.js); fayl serverga yuborilmaydi.
 - Takrorlanuvchi testlar uchun seed, avtomatik baholash, JSON va Markdown eksport (javobsiz test varag‘i, alohida javoblar va manbalar).
 - AI API kaliti, hisob, foydalanuvchi ma’lumotlari bazasi yoki sun’iy intellekt xizmati talab qilinmaydi.
 
@@ -32,7 +32,7 @@ npm test
 npm run demo
 ```
 
-Brauzerda terminal ko‘rsatgan mahalliy manzilni oching. Matn kiriting yoki PDF/TXT fayl tanlang, testni yeching. PDF qo‘llab-quvvatlashi uchun PDF.js kutubxonasi dastlab o‘rnatilishi kerak. Birinchi URL avtomatik ravishda to‘liq demoga yo‘naltiradi. Keyin matn va matnli PDF bilan ishlash uchun internet yoki API talab qilinmaydi.
+Brauzerda terminal ko‘rsatgan mahalliy manzilni oching. Matn kiriting yoki PDF/TXT fayl tanlang, testni yeching. Brauzer uchun PDF.js fayllari repositoryda mavjud; CLI orqali PDF import uchun ixtiyoriy pdfjs-dist paketini o‘rnating. Birinchi URL avtomatik ravishda to‘liq demoga yo‘naltiradi. Keyin matn va matnli PDF bilan ishlash uchun internet yoki API talab qilinmaydi.
 
 ### CLI
 
@@ -67,7 +67,7 @@ Each question includes the candidate choices, zero-based correct answer index, e
 
 ## O‘quv kartochkalari / Flashcards
 
-Dars matnini kiriting yoki TXT tanlang, savol/kartochka sonini belgilang va **Kartochkalar tuzish** tugmasini bosing. Ta’rif yoki gapdagi so‘zni yoddan eslang, so‘ng javobni ko‘rsating. Kartochkalar manba matnidan olinadi; avtomatik fakt tekshirish yoki generativ AI emas. To‘liq mahalliy PDF demoda sahifa raqami ham saqlanadi. Yangi matn kiritilsa eski kartochkalar tozalanadi.
+Dars matnini kiriting, TXT yoki matn qatlamli PDF tanlang, savol/kartochka sonini belgilang va **Kartochkalar tuzish** tugmasini bosing. Ta’rif yoki gapdagi so‘zni yoddan eslang, so‘ng javobni ko‘rsating. Kartochkalar manba matnidan olinadi; avtomatik fakt tekshirish yoki generativ AI emas. PDF’dan ajratilgan savol va kartochkalarda manba sahifa raqami ham saqlanadi. Yangi matn kiritilsa eski kartochkalar tozalanadi.
 
 ## Mashq va o‘qituvchi vositalari / Practice and teacher tools
 
@@ -113,4 +113,4 @@ Bug reports and improvements are welcome. Please use synthetic, public-domain, o
 
 ## License
 
-DONO Quiz Uz own source code is released under the [MIT License](LICENSE). PDF.js, an optional external dependency, is separately licensed under Apache-2.0 by its own contributors. No DONO AI production secrets, databases, user records, hosted-service code, or visual assets are included here.
+DONO Quiz Uz own source code is released under the [MIT License](LICENSE). The bundled PDF.js browser modules and optional CLI dependency are separately licensed under Apache-2.0 by their contributors. No DONO AI production secrets, databases, user records, hosted-service code, or visual assets are included here.
