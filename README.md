@@ -69,6 +69,12 @@ Each question includes the candidate choices, zero-based correct answer index, e
 
 Dars matnini kiriting yoki TXT tanlang, savol/kartochka sonini belgilang va **Kartochkalar tuzish** tugmasini bosing. Ta’rif yoki gapdagi so‘zni yoddan eslang, so‘ng javobni ko‘rsating. Kartochkalar manba matnidan olinadi; avtomatik fakt tekshirish yoki generativ AI emas. To‘liq mahalliy PDF demoda sahifa raqami ham saqlanadi. Yangi matn kiritilsa eski kartochkalar tozalanadi.
 
+## Mashq va o‘qituvchi vositalari / Practice and teacher tools
+
+- Testni yechgach, xato va javobsiz savollarni qayta mashq qiling. O‘zlashtirilgan savollar soni va urinishlar faqat joriy sahifa xotirasida turadi; sahifa yangilanganda natija saqlanmaydi.
+- O‘qituvchi test savol va variantlarini tahrirlashi, bitta to‘g‘ri javob belgilashi mumkin. Asl manba o‘zgarmaydi; tahrir o‘qituvchi tomonidan tekshirilishi kerak. Saqlash mashq natijalarini qayta boshlaydi.
+- Test varag‘i hamda javoblar kalitini alohida chop eting (brauzerning Print/PDF funksiyasi). Eksport to‘liq test uchun, o‘quvchi javoblari eksport qilinmaydi.
+
 ## Cheklovlar / Limitations
 
 - The tool reads PDFs with an embedded text layer, not scanned images. Use OCR separately for scanned PDFs. Password-protected PDFs are not bypassed.
