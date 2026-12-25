@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 — 2026-12-25
+
+- Enable direct local PDF import on the public quiz and flashcard page using existing same-origin PDF.js assets.
+- Two-page embedded PDF example, page provenance, stale-load cancellation and format validation.
+- Downloaded single HTML remains offline TXT/text-only; no document upload.
+
 ## 0.6.0 — 2026-12-25
 
 - Added a local text-only PDF↔Word tool with editable DOCX export and downloadable raster A4 PDF.

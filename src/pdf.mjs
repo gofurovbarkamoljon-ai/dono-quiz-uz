@@ -54,3 +54,48 @@ export async function readPdf(bytes, options) {
   catch { throw new Error('PDF support requires pdfjs-dist. Run npm install (or npm install pdfjs-dist@4.10.38).'); }
   return extractPdfPages(pdfjs, bytes, options);
 }
+
+/** Locate already-vendored PDF.js files on either Pages root or demo route. */
+export function pdfModuleUrls(appUrl) {
+  const url = new URL(appUrl);
+  const inDemo = /\/demo\/(?:app\.mjs|index\.html|standalone\.html)?$/.test(url.pathname);
+  const base = new URL(inDemo ? '../' : './', url);
+  return {
+    module: new URL('tools/conversion/vendor/pdf.min.mjs', base).href,
+    worker: new URL('tools/conversion/vendor/pdf.worker.min.mjs', base).href
+  };
+}
+
+/** A tiny original two-page PDF example with a real embedded text layer.
+ * ASCII-only source ensures that byte offsets remain exact.
+ */
+export function examplePdfBytes() {
+  const page1 = [
+    'Temirbeton konstruksiya beton va armaturadan tashkil topadi.',
+    'Beton siqilish kuchlarini yaxshi qabul qiladi.',
+    "Armatura cho'zilish kuchlarini qabul qiladi.",
+    'Poydevor inshoot yuklarini gruntga uzatadi.'
+  ];
+  const page2 = [
+    "Ko'prik tayanchlari oraliq konstruksiyasidan yuklarni qabul qiladi.",
+    "Suv o'tkazgich inshooti yo'l ko'tarmasi ostidan suv o'tkazadi.",
+    'Aralashma tarkibidagi sement suv bilan qotadi.',
+    'Muhandis beton mustahkamligini sinov orqali tekshiradi.'
+  ];
+  const stream = lines => {
+    const s = 'BT /F1 12 Tf 50 760 Td 24 TL ' + lines.map(x => '('+x+') Tj T*').join(' ') + ' ET';
+    return '<< /Length '+s.length+' >>\nstream\n'+s+'\nendstream';
+  };
+  const page = n => '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+n+' 0 R >>';
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [4 0 R 5 0 R] /Count 2 >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    page(6),page(7),stream(page1),stream(page2)
+  ];
+  let out='%PDF-1.4\n', offsets=[];
+  objects.forEach((obj,i)=>{offsets.push(out.length);out+=(i+1)+' 0 obj\n'+obj+'\nendobj\n';});
+  const xref=out.length;
+  out+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n'+offsets.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Root 1 0 R /Size '+(objects.length+1)+' >>\nstartxref\n'+xref+'\n%%EOF';
+  return new TextEncoder().encode(out);
+}

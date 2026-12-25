@@ -1,5 +1,5 @@
 import { generateQuiz, formatQuizMarkdown, generateFlashcards, gradePracticeRound, editQuizQuestions, formatQuizPrint } from '../src/quiz.mjs';
-import { extractPdfPages } from '../src/pdf.mjs';
+import { extractPdfPages, pdfModuleUrls, examplePdfBytes } from '../src/pdf.mjs';
 const $ = id => document.getElementById(id);
 let cards = [], cardIndex = 0;
 let pages = null, quiz = [], fullQuiz = [], activeUrl = null, sourceRevision = 0;
@@ -44,40 +44,65 @@ function changeSource() {
   $('generate').disabled = false;
   $('makeCards').disabled = false;
 }
-const standalone = location.protocol === 'file:' || document.documentElement.dataset.standalone === 'yes';
-if(!standalone) { $('studyTools').href='../tools/study/index.html'; $('convertTools').href='../tools/conversion/index.html'; }
-if(standalone){$('file').accept='.txt,text/plain';$('fileLabel').textContent='TXT fayl';$('standaloneNotice').hidden=false;}
+const standalone = location.protocol === 'file:';
+const bundled = document.documentElement.dataset.standalone === 'yes';
+if(!bundled && !standalone) { $('studyTools').href='../tools/study/index.html'; $('convertTools').href='../tools/conversion/index.html'; }
+if(standalone){
+  $('file').accept='.txt,text/plain'; $('fileLabel').textContent='TXT fayl'; $('standaloneNotice').hidden=false;
+} else {
+  $('examplePdf').hidden=false;
+}
 const example = 'Temirbeton konstruksiya beton va armaturadan tashkil topadi. Beton siqilish kuchlarini yaxshi qabul qiladi. Poydevor inshoot yuklarini gruntga uzatadi. Armatura cho‘zilish kuchlarini qabul qiladi. Ko‘prik tayanchlari oraliq konstruksiyasidan keladigan yuklarni qabul qiladi. Suv o‘tkazgich inshooti yo‘l ko‘tarmasi ostidan suv o‘tkazadi.';
 $('example').onclick = () => { changeSource(); $('file').value = ''; $('lesson').value = example; $('status').textContent = 'Namuna yuklandi.'; };
 $('lesson').addEventListener('input', () => { changeSource(); $('file').value = ''; $('status').textContent = 'Matn o‘zgardi. Yangi test yoki kartochka tuzing.'; });
-$('file').addEventListener('change', async () => {
-  const file = $('file').files[0];
-  if (!file) return;
+let pdfModulePromise;
+function browserPdfModule(){
+  if(!pdfModulePromise){
+    const urls=pdfModuleUrls(import.meta.url);
+    pdfModulePromise=import(urls.module).then(pdfjs=>{ pdfjs.GlobalWorkerOptions.workerSrc=urls.worker; return pdfjs; }).catch(error=>{pdfModulePromise=null;throw error;});
+  }
+  return pdfModulePromise;
+}
+async function readLesson(kind, read, size=0) {
   changeSource();
   const revision = sourceRevision;
   $('lesson').value = '';
-  $('generate').disabled = true;
-  $('makeCards').disabled = true;
+  $('generate').disabled = true; $('makeCards').disabled = true;
   $('status').textContent = 'Fayl o‘qilmoqda…';
+  const current=()=>revision===sourceRevision;
   try {
-    if (file.name.toLowerCase().endsWith('.pdf')) {
-      if(standalone)throw new Error('Bir faylli versiyada PDF import qo‘llanmaydi. TXT yoki matn kiriting.');
-      if(file.size > 60*1024*1024)throw new Error('PDF 60 MiB dan kichik bo‘lishi kerak.');
-      const pdfjs = await import('../node_modules/pdfjs-dist/build/pdf.mjs');
-      pdfjs.GlobalWorkerOptions.workerSrc = new URL('../node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
-      const result = await extractPdfPages(pdfjs, new Uint8Array(await file.arrayBuffer()), { onProgress: p => { if (revision === sourceRevision) $('status').textContent = p.page + ' / ' + p.total + ' sahifa'; } });
-      if (revision !== sourceRevision) return;
-      pages = result.pages; $('lesson').value = pages.map(p => p.text).join('\n\n');
-      $('status').textContent = pages.length ? pages.length + ' sahifa o‘qildi. ' + (result.skippedTextless ? result.skippedTextless + ' sahifada matn yo‘q. ' : '') + (result.truncated?'Limitgacha o‘qildi.':'') : 'Matn topilmadi. Skan PDF uchun avval OCR kerak.';
-    } else {
-      if (file.size > 1_000_000) throw new Error('TXT fayl juda katta.');
-      const content = await file.text();
-      if (revision !== sourceRevision) return;
-      pages = null; $('lesson').value = content; $('status').textContent = 'Matn yuklandi.';
-    }
-  } catch (e) { if (revision !== sourceRevision) return; pages = null; $('status').textContent = e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')||e.message.includes('TXT fayl')) ? e.message : e.name === 'PasswordException' ? 'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.' : 'Fayl o‘qilmadi. PDF.js o‘rnatilganini tekshiring yoki matn kiriting.'; }
-  finally { if (revision === sourceRevision) { $('generate').disabled = false; $('makeCards').disabled = false; $('file').value = ''; } }
+    if(kind==='pdf'){
+      if(standalone) throw new Error('Bir faylli versiyada PDF import qo‘llanmaydi. TXT yoki matn kiriting.');
+      if(size > 60*1024*1024) throw new Error('PDF 60 MiB dan kichik bo‘lishi kerak.');
+      const pdfjs=await browserPdfModule();
+      if(!current())return;
+      const bytes=await read();
+      if(!current())return;
+      const result=await extractPdfPages(pdfjs,bytes,{onProgress:p=>{
+        if(!current())throw new Error('Superseded');
+        $('status').textContent='PDF: '+p.page+' / '+p.total+' sahifa';
+      }});
+      if(!current())return;
+      pages=result.pages; $('lesson').value=pages.map(p=>p.text).join('\n\n');
+      $('status').textContent=pages.length?pages.length+' sahifa o‘qildi. '+(result.skippedTextless?result.skippedTextless+' sahifada matn yo‘q. ':'')+(result.truncated?'Limitgacha o‘qildi.':''):'Matn topilmadi. Skan PDF uchun avval OCR kerak.';
+    } else if(kind==='txt'){
+      if(size>1_000_000)throw new Error('TXT fayl juda katta.');
+      const content=await read();if(!current())return;
+      pages=null; $('lesson').value=content;$('status').textContent='Matn yuklandi.';
+    } else throw new Error('Faqat PDF yoki TXT fayl tanlang.');
+  } catch(e) {
+    if(!current())return; pages=null;
+    $('status').textContent=e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')||e.message.includes('TXT fayl'))?e.message:e.name==='PasswordException'?'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.':'Fayl o‘qilmadi. PDF matnli ekanini tekshiring yoki TXT/matn kiriting.';
+  } finally{
+    if(current()){ $('generate').disabled=false; $('makeCards').disabled=false; $('file').value=''; }
+  }
+}
+$('file').addEventListener('change', async()=>{
+  const file=$('file').files[0]; if(!file)return;
+  const ext=file.name.toLowerCase().split('.').pop();
+  return readLesson(ext, ext==='pdf'?async()=>new Uint8Array(await file.arrayBuffer()):()=>file.text(),file.size);
 });
+$('examplePdf').onclick=()=>{ if(!standalone){$('file').value='';return readLesson('pdf',()=>examplePdfBytes());} };
 function renderPracticeRound(questions) {
   quiz = questions;
   retryQuestions = null; roundGraded = false; answerInputs = []; submitAnswer = null;

@@ -17,8 +17,8 @@
 </style></head>
 <body><main><header><div class="mark">D</div><div><p class="eyebrow">OCHIQ KODLI TA’LIM MODULI</p><h1>DONO Quiz Uz</h1><p class="sub">Matn va PDF’dan manbali testlar va o‘quv kartochkalari. Ma’lumotlar qurilmangizda qoladi.</p></div></header>
 <nav class="tool-links" aria-label="Qo‘shimcha ta’lim vositalari"><a id="studyTools" href="https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/study/index.html">📄 Slayd, referat, mustaqil ish va dars rejasi</a><a id="convertTools" href="https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/conversion/index.html">↔ PDF va Word (matn)</a><span class="sub">Hujjat, taqdimot va matn konvertori alohida vositalarda ochiladi.</span></nav>
-<section class="panel"><h2>1. Dars materialini kiriting</h2><p class="sub" id="standaloneNotice" hidden>Bu bir faylli oflayn versiya matn va TXT uchun. PDF import uchun to‘liq versiyani ishlating.</p><label>Dars matni<textarea id="lesson" rows="9" placeholder="Kamida bir necha to‘liq gap kiriting..."></textarea></label>
-<div class="controls"><label><span id="fileLabel">TXT yoki PDF fayl</span><input type="file" id="file" accept=".txt,.pdf,application/pdf,text/plain"></label><label>Savol / kartochka soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><button id="generate">Test tuzish</button> <button id="makeCards" class="secondary">Kartochkalar tuzish</button> <button id="example" class="secondary">Namunaviy dars</button></section>
+<section class="panel"><h2>1. Dars materialini kiriting</h2><p class="sub" id="standaloneNotice" hidden>Bu yuklab olingan bitta HTML fayli matn va TXT uchun. PDF import uchun onlayn DONO Quiz Uz yoki mahalliy to‘liq versiyani ishlating.</p><label>Dars matni<textarea id="lesson" rows="9" placeholder="Kamida bir necha to‘liq gap kiriting..."></textarea></label>
+<div class="controls"><label><span id="fileLabel">TXT yoki PDF fayl</span><input type="file" id="file" accept=".txt,.pdf,application/pdf,text/plain"></label><label>Savol / kartochka soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><button id="generate">Test tuzish</button> <button id="makeCards" class="secondary">Kartochkalar tuzish</button> <button id="example" class="secondary">Namunaviy dars</button> <button id="examplePdf" class="secondary" hidden>Namunaviy PDF</button><p class="sub">PDF ichida matn qatlami bo‘lishi kerak; skanerlangan sahifalar uchun OCR kerak. PDF.js saytning o‘zidan yuklanadi, fayl serverga yuborilmaydi.</p></section>
 <section class="panel" id="quiz" hidden><h2>2. Testni yeching</h2><form id="answers"></form><div id="result" role="status" aria-live="polite"></div><p class="sub" id="practiceProgress" role="status" aria-live="polite"></p><div class="controls"><button type="button" id="retryMistakes" hidden>Xato / javobsiz savollarni qayta mashq qilish</button><button type="button" id="restartPractice" class="secondary">Hammasini qayta boshlash</button></div><p class="sub">Mashq natijasi faqat shu ochiq sahifada turadi. Eksport va chop etish to‘liq test uchun.</p><div class="controls"><button id="download" class="secondary">JSON eksport</button><button id="questions" class="secondary">Test varag‘i (Markdown)</button><button id="key" class="secondary">Javoblar bilan (Markdown)</button></div><div class="controls"><button type="button" id="editTeacher" class="secondary" aria-controls="teacherEditor" aria-expanded="false">O‘qituvchi: savollarni tahrirlash</button><button type="button" id="printWorksheet" class="secondary">Test varag‘ini chop etish</button><button type="button" id="printKey" class="secondary">Alohida javoblar kalitini chop etish</button></div></section>
 <section class="panel" id="teacherEditor" hidden aria-labelledby="teacherHeading"><h2 id="teacherHeading">O‘qituvchi tahriri</h2><p class="sub">Savol, variant va to‘g‘ri javobni tekshiring. Tahrir asl manba gapini o‘zgartirmaydi; yangi mazmun uchun o‘qituvchi javobgar. Saqlash mashq natijalarini tozalaydi.</p><form id="teacherForm"><div id="teacherQuestions"></div><p id="teacherStatus" role="status" aria-live="polite"></p><button type="submit">Tahrirlarni saqlash</button> <button type="button" id="cancelTeacher" class="secondary">Bekor qilish</button></form></section>
 <section id="printArea" aria-hidden="true"><pre id="printText"></pre></section>
@@ -298,6 +298,51 @@ async function readPdf(bytes, options) {
   return extractPdfPages(pdfjs, bytes, options);
 }
 
+/** Locate already-vendored PDF.js files on either Pages root or demo route. */
+function pdfModuleUrls(appUrl) {
+  const url = new URL(appUrl);
+  const inDemo = /\/demo\/(?:app\.mjs|index\.html|standalone\.html)?$/.test(url.pathname);
+  const base = new URL(inDemo ? '../' : './', url);
+  return {
+    module: new URL('tools/conversion/vendor/pdf.min.mjs', base).href,
+    worker: new URL('tools/conversion/vendor/pdf.worker.min.mjs', base).href
+  };
+}
+
+/** A tiny original two-page PDF example with a real embedded text layer.
+ * ASCII-only source ensures that byte offsets remain exact.
+ */
+function examplePdfBytes() {
+  const page1 = [
+    'Temirbeton konstruksiya beton va armaturadan tashkil topadi.',
+    'Beton siqilish kuchlarini yaxshi qabul qiladi.',
+    "Armatura cho'zilish kuchlarini qabul qiladi.",
+    'Poydevor inshoot yuklarini gruntga uzatadi.'
+  ];
+  const page2 = [
+    "Ko'prik tayanchlari oraliq konstruksiyasidan yuklarni qabul qiladi.",
+    "Suv o'tkazgich inshooti yo'l ko'tarmasi ostidan suv o'tkazadi.",
+    'Aralashma tarkibidagi sement suv bilan qotadi.',
+    'Muhandis beton mustahkamligini sinov orqali tekshiradi.'
+  ];
+  const stream = lines => {
+    const s = 'BT /F1 12 Tf 50 760 Td 24 TL ' + lines.map(x => '('+x+') Tj T*').join(' ') + ' ET';
+    return '<< /Length '+s.length+' >>\nstream\n'+s+'\nendstream';
+  };
+  const page = n => '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+n+' 0 R >>';
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [4 0 R 5 0 R] /Count 2 >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    page(6),page(7),stream(page1),stream(page2)
+  ];
+  let out='%PDF-1.4\n', offsets=[];
+  objects.forEach((obj,i)=>{offsets.push(out.length);out+=(i+1)+' 0 obj\n'+obj+'\nendobj\n';});
+  const xref=out.length;
+  out+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n'+offsets.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Root 1 0 R /Size '+(objects.length+1)+' >>\nstartxref\n'+xref+'\n%%EOF';
+  return new TextEncoder().encode(out);
+}
+
 
 
 const $ = id => document.getElementById(id);
@@ -344,40 +389,65 @@ function changeSource() {
   $('generate').disabled = false;
   $('makeCards').disabled = false;
 }
-const standalone = location.protocol === 'file:' || document.documentElement.dataset.standalone === 'yes';
-if(!standalone) { $('studyTools').href='../tools/study/index.html'; $('convertTools').href='../tools/conversion/index.html'; }
-if(standalone){$('file').accept='.txt,text/plain';$('fileLabel').textContent='TXT fayl';$('standaloneNotice').hidden=false;}
+const standalone = location.protocol === 'file:';
+const bundled = document.documentElement.dataset.standalone === 'yes';
+if(!bundled && !standalone) { $('studyTools').href='../tools/study/index.html'; $('convertTools').href='../tools/conversion/index.html'; }
+if(standalone){
+  $('file').accept='.txt,text/plain'; $('fileLabel').textContent='TXT fayl'; $('standaloneNotice').hidden=false;
+} else {
+  $('examplePdf').hidden=false;
+}
 const example = 'Temirbeton konstruksiya beton va armaturadan tashkil topadi. Beton siqilish kuchlarini yaxshi qabul qiladi. Poydevor inshoot yuklarini gruntga uzatadi. Armatura cho‘zilish kuchlarini qabul qiladi. Ko‘prik tayanchlari oraliq konstruksiyasidan keladigan yuklarni qabul qiladi. Suv o‘tkazgich inshooti yo‘l ko‘tarmasi ostidan suv o‘tkazadi.';
 $('example').onclick = () => { changeSource(); $('file').value = ''; $('lesson').value = example; $('status').textContent = 'Namuna yuklandi.'; };
 $('lesson').addEventListener('input', () => { changeSource(); $('file').value = ''; $('status').textContent = 'Matn o‘zgardi. Yangi test yoki kartochka tuzing.'; });
-$('file').addEventListener('change', async () => {
-  const file = $('file').files[0];
-  if (!file) return;
+let pdfModulePromise;
+function browserPdfModule(){
+  if(!pdfModulePromise){
+    const urls=pdfModuleUrls(import.meta.url);
+    pdfModulePromise=import(urls.module).then(pdfjs=>{ pdfjs.GlobalWorkerOptions.workerSrc=urls.worker; return pdfjs; }).catch(error=>{pdfModulePromise=null;throw error;});
+  }
+  return pdfModulePromise;
+}
+async function readLesson(kind, read, size=0) {
   changeSource();
   const revision = sourceRevision;
   $('lesson').value = '';
-  $('generate').disabled = true;
-  $('makeCards').disabled = true;
+  $('generate').disabled = true; $('makeCards').disabled = true;
   $('status').textContent = 'Fayl o‘qilmoqda…';
+  const current=()=>revision===sourceRevision;
   try {
-    if (file.name.toLowerCase().endsWith('.pdf')) {
-      if(standalone)throw new Error('Bir faylli versiyada PDF import qo‘llanmaydi. TXT yoki matn kiriting.');
-      if(file.size > 60*1024*1024)throw new Error('PDF 60 MiB dan kichik bo‘lishi kerak.');
-      const pdfjs = await import('../node_modules/pdfjs-dist/build/pdf.mjs');
-      pdfjs.GlobalWorkerOptions.workerSrc = new URL('../node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
-      const result = await extractPdfPages(pdfjs, new Uint8Array(await file.arrayBuffer()), { onProgress: p => { if (revision === sourceRevision) $('status').textContent = p.page + ' / ' + p.total + ' sahifa'; } });
-      if (revision !== sourceRevision) return;
-      pages = result.pages; $('lesson').value = pages.map(p => p.text).join('\n\n');
-      $('status').textContent = pages.length ? pages.length + ' sahifa o‘qildi. ' + (result.skippedTextless ? result.skippedTextless + ' sahifada matn yo‘q. ' : '') + (result.truncated?'Limitgacha o‘qildi.':'') : 'Matn topilmadi. Skan PDF uchun avval OCR kerak.';
-    } else {
-      if (file.size > 1_000_000) throw new Error('TXT fayl juda katta.');
-      const content = await file.text();
-      if (revision !== sourceRevision) return;
-      pages = null; $('lesson').value = content; $('status').textContent = 'Matn yuklandi.';
-    }
-  } catch (e) { if (revision !== sourceRevision) return; pages = null; $('status').textContent = e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')||e.message.includes('TXT fayl')) ? e.message : e.name === 'PasswordException' ? 'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.' : 'Fayl o‘qilmadi. PDF.js o‘rnatilganini tekshiring yoki matn kiriting.'; }
-  finally { if (revision === sourceRevision) { $('generate').disabled = false; $('makeCards').disabled = false; $('file').value = ''; } }
+    if(kind==='pdf'){
+      if(standalone) throw new Error('Bir faylli versiyada PDF import qo‘llanmaydi. TXT yoki matn kiriting.');
+      if(size > 60*1024*1024) throw new Error('PDF 60 MiB dan kichik bo‘lishi kerak.');
+      const pdfjs=await browserPdfModule();
+      if(!current())return;
+      const bytes=await read();
+      if(!current())return;
+      const result=await extractPdfPages(pdfjs,bytes,{onProgress:p=>{
+        if(!current())throw new Error('Superseded');
+        $('status').textContent='PDF: '+p.page+' / '+p.total+' sahifa';
+      }});
+      if(!current())return;
+      pages=result.pages; $('lesson').value=pages.map(p=>p.text).join('\n\n');
+      $('status').textContent=pages.length?pages.length+' sahifa o‘qildi. '+(result.skippedTextless?result.skippedTextless+' sahifada matn yo‘q. ':'')+(result.truncated?'Limitgacha o‘qildi.':''):'Matn topilmadi. Skan PDF uchun avval OCR kerak.';
+    } else if(kind==='txt'){
+      if(size>1_000_000)throw new Error('TXT fayl juda katta.');
+      const content=await read();if(!current())return;
+      pages=null; $('lesson').value=content;$('status').textContent='Matn yuklandi.';
+    } else throw new Error('Faqat PDF yoki TXT fayl tanlang.');
+  } catch(e) {
+    if(!current())return; pages=null;
+    $('status').textContent=e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')||e.message.includes('TXT fayl'))?e.message:e.name==='PasswordException'?'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.':'Fayl o‘qilmadi. PDF matnli ekanini tekshiring yoki TXT/matn kiriting.';
+  } finally{
+    if(current()){ $('generate').disabled=false; $('makeCards').disabled=false; $('file').value=''; }
+  }
+}
+$('file').addEventListener('change', async()=>{
+  const file=$('file').files[0]; if(!file)return;
+  const ext=file.name.toLowerCase().split('.').pop();
+  return readLesson(ext, ext==='pdf'?async()=>new Uint8Array(await file.arrayBuffer()):()=>file.text(),file.size);
 });
+$('examplePdf').onclick=()=>{ if(!standalone){$('file').value='';return readLesson('pdf',()=>examplePdfBytes());} };
 function renderPracticeRound(questions) {
   quiz = questions;
   retryQuestions = null; roundGraded = false; answerInputs = []; submitAnswer = null;
