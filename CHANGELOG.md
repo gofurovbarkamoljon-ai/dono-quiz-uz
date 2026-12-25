@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 — 2026-12-25
+
+- Export the full teacher-editable test worksheet and answer key as two separate browser-local DOCX files.
+- Preserve exact sources and PDF page numbers in the answer key; student worksheet does not mark answers, and private student responses are not exported.
+- Drop stale exports if source/test changes; keep the offline single-file TXT/print/Markdown workflow.
+
 ## 0.10.0 — 2026-12-25
 
 - Source-grounded glossary with verbatim explicit dash definitions and distinct contextual terms (not inferred definitions).

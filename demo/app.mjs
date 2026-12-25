@@ -35,6 +35,7 @@ function resetQuiz() {
   $('quiz').hidden = true;
   $('answers').replaceChildren();
   $('result').textContent = '';
+  $('wordExportStatus').textContent='';
 }
 function changeSource() {
   sourceRevision++;
@@ -50,9 +51,9 @@ const standalone = location.protocol === 'file:';
 const bundled = document.documentElement.dataset.standalone === 'yes';
 if(!bundled && !standalone) { $('studyTools').href='../tools/study/index.html'; $('convertTools').href='../tools/conversion/index.html'; }
 if(standalone){
-  $('file').accept='.txt,text/plain'; $('fileLabel').textContent='TXT fayl'; $('standaloneNotice').hidden=false;
+  $('file').accept='.txt,text/plain'; $('fileLabel').textContent='TXT fayl'; $('standaloneNotice').hidden=false; $('wordExportControls').hidden=true;
 } else {
-  $('examplePdf').hidden=false; $('exampleDocx').hidden=false;
+  $('examplePdf').hidden=false; $('exampleDocx').hidden=false; $('wordExportControls').hidden=false;
 }
 const example = 'Temirbeton konstruksiya beton va armaturadan tashkil topadi. Beton siqilish kuchlarini yaxshi qabul qiladi. Poydevor inshoot yuklarini gruntga uzatadi. Armatura cho‘zilish kuchlarini qabul qiladi. Ko‘prik tayanchlari oraliq konstruksiyasidan keladigan yuklarni qabul qiladi. Suv o‘tkazgich inshooti yo‘l ko‘tarmasi ostidan suv o‘tkazadi.';
 $('example').onclick = () => { changeSource(); $('file').value = ''; $('lesson').value = example; $('status').textContent = 'Namuna yuklandi.'; };
@@ -233,6 +234,33 @@ function saveOutput(text,mime,name){
   activeUrl=URL.createObjectURL(new Blob([text],{type:mime}));
   const a=document.createElement('a');a.href=activeUrl;a.download=name;a.click();
 }
+// The full quiz (including teacher edits), not a student's answers/practice
+// round, is exported. Ignore a stale export if the source or test changes.
+let wordExportBusy=false;
+async function exportQuizWord(answerKey){
+  if(standalone||!fullQuiz.length||wordExportBusy)return;
+  const target=fullQuiz,revision=sourceRevision;
+  const current=()=>target===fullQuiz&&revision===sourceRevision;
+  const status=$('wordExportStatus');
+  wordExportBusy=true;$('wordWorksheet').disabled=true;$('wordKey').disabled=true;
+  status.textContent='Word fayli tayyorlanmoqda…';
+  try{
+    const converter=await browserConversionModule();
+    if(!current())return;
+    const content=formatQuizPrint(target,{answerKey});
+    const bytes=converter.createDocx(content);
+    if(!current())return;
+    saveOutput(bytes,'application/vnd.openxmlformats-officedocument.wordprocessingml.document',answerKey?'dono-javoblar-kaliti.docx':'dono-test-varagi.docx');
+    status.textContent=answerKey?'Alohida javoblar kalitini yuklash boshlandi.':'Javob kalitisiz test varag‘ini yuklash boshlandi.';
+  }catch(e){
+    if(current())status.textContent='Word faylini yaratib bo‘lmadi. Test varag‘ini chop etish yoki Markdown ishlating.';
+  }finally{
+    if(!current()&&status.textContent==='Word fayli tayyorlanmoqda…')status.textContent='';
+    wordExportBusy=false;$('wordWorksheet').disabled=false;$('wordKey').disabled=false;
+  }
+}
+$('wordWorksheet').onclick=()=>exportQuizWord(false);
+$('wordKey').onclick=()=>exportQuizWord(true);
 $('download').onclick = () => saveOutput(JSON.stringify(fullQuiz,null,2),'application/json','dono-quiz.json');
 $('questions').onclick = () => saveOutput(formatQuizMarkdown(fullQuiz,{includeAnswers:false}),'text/markdown;charset=utf-8','dono-test.md');
 $('key').onclick = () => saveOutput(formatQuizMarkdown(fullQuiz),'text/markdown;charset=utf-8','dono-test-javoblar.md');
