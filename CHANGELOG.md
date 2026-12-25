@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — 2026-12-25
+
+- Direct local PDF/DOCX import for slides, referat, independent work and lesson plans using existing same-origin modules.
+- Preserve exact PDF quote page attribution in PPTX, DOCX, HTML and TXT; invalidate on manual text edits.
+- Synthetic PDF and Word examples; format/size limits and stale-read safeguards.
+
 ## 0.7.0 — 2026-12-25
 
 - Enable direct local PDF import on the public quiz and flashcard page using existing same-origin PDF.js assets.

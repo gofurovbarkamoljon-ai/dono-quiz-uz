@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Manba asosida tahrirlanadigan taqdimot, referat, mustaqil ish va dars rejasi.">
   <title>DONO Quiz Uz — Hujjat va slaydlar</title>
   <link rel="stylesheet" href="./study.css">
@@ -24,19 +25,19 @@
       <label for="source">Dars yoki manba matni</label>
       <textarea id="source" maxlength="150000" rows="9" placeholder="O‘zingizga tegishli yoki foydalanishga ruxsat berilgan matnni kiriting."></textarea>
       <div class="grid">
-        <label>TXT fayldan o‘qish (ixtiyoriy)<input id="file" type="file" accept=".txt,text/plain"></label>
+        <label>TXT, PDF yoki DOCX fayldan o‘qish (ixtiyoriy)<input id="file" type="file" accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
         <label id="countLabel">Mazmun slaydlari / manba parchalari soni (dars rejasi: 4 tagacha)<select id="count"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option><option value="12">12</option></select></label>
       </div>
-      <p class="sub">Taqdimot kamida bitta to‘liq mazmunli gap talab qiladi. Boshqa hujjatlarni manbasiz ham bo‘sh reja sifatida tuzish mumkin. Matnli PDF’dan avval matnni ko‘chirib kiriting; skanerlangan PDF va OCR bu sahifada yo‘q.</p>
+      <p class="sub">Taqdimot kamida bitta to‘liq mazmunli gap talab qiladi. Boshqa hujjatlarni manbasiz ham bo‘sh reja sifatida tuzish mumkin. Matn qatlamli PDF va DOCX fayldan asosiy matnni bevosita o‘qing. PDF/DOCX 30 MiB gacha, PDF 200 sahifa; skanerlangan PDF uchun OCR kerak. DOCX’ning asl maketi saqlanmaydi. PDF.js va boshqa yordamchi modullar saytning o‘zidan yuklanadi.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
-      <div class="actions"><button id="generate" type="button">Qoralama tuzish</button><button id="sample" class="secondary" type="button">Namunani yuklash</button></div>
+      <div class="actions"><button id="generate" type="button">Qoralama tuzish</button><button id="sample" class="secondary" type="button">Matn namunasi</button><button id="samplePdf" class="secondary" type="button">PDF namunasi</button><button id="sampleDocx" class="secondary" type="button">Word namunasi</button></div>
     </section>
     <section class="panel" id="editor" hidden aria-labelledby="editor-heading">
       <h2 id="editor-heading">2. Qoralamani tahrirlang</h2>
       <p id="draftNote" class="sub"></p>
       <div id="sections"></div>
       <button id="add" type="button" class="secondary">+ Bo‘lim qo‘shish</button>
-      <p class="note">Manba parchasi aynan kiritgan matningizdan olingan va tahrirlanmaydi. Sarlavha va asosiy matnni erkin o‘zgartiring. Manba satriga haqiqiy bibliografiyani o‘zingiz yozing.</p>
+      <p class="note">Manba parchasi aynan ajratilgan matndan olinadi; PDF bo‘lsa, sahifa raqami saqlanadi. Manba matnini qo‘lda o‘zgartirsangiz, eski sahifa raqamlari bekor qilinadi. Sarlavha va asosiy matnni erkin o‘zgartiring. Manba satriga haqiqiy bibliografiyani o‘zingiz yozing.</p>
     </section>
     <section class="panel" id="exports" hidden aria-labelledby="export-heading">
       <h2 id="export-heading">3. Hujjatni saqlang</h2>

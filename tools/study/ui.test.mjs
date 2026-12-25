@@ -65,3 +65,36 @@ test('study tool UI creates, edits and downloads a draft; stale TXT reads cannot
     globalThis.document=previous.document;URL.createObjectURL=previous.create;URL.revokeObjectURL=previous.revoke;globalThis.setTimeout=previous.timer;
   }
 });
+
+test('study UI reads real PDF sample through vendored module and clears page labels on edit',async()=>{
+ const nodes=new Map();
+ class Element{
+  constructor(){this.value='';this.textContent='';this.children=[];this.listeners={};this.dataset={};this.hidden=false;this.disabled=false;this.files=[];}
+  addEventListener(e,f){(this.listeners[e]??=[]).push(f);}
+  async fire(e){return Promise.all((this.listeners[e]??[]).map(f=>f({target:this})));}
+  click(){if(!this.disabled)return this.fire('click');}
+  append(...xs){this.children.push(...xs);}
+  replaceChildren(...xs){this.children=xs;}
+ }
+ const get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)};
+ const prev=globalThis.document;
+ globalThis.document={baseURI:new URL('./index.html',import.meta.url).href,getElementById:get,createElement:()=>new Element()};
+ try{
+   get('mode').value='slides';get('count').value='5';
+   await import('./app.js?study-pdf-test');
+   await get('samplePdf').click();
+   assert.match(get('status').textContent,/2 sahifa o‘qildi/);
+   assert.equal(get('title').value,'Temirbeton');
+   await get('generate').click();
+   const labels=get('sections').children.flatMap(s=>s.children.map(c=>c.textContent)).filter(s=>s.startsWith('Asl manba'));
+   assert.equal(labels.length,5);assert.ok(labels.every(s=>/\([12]-sahifa\)/.test(s)));
+   get('source').value+=' Yangi matn.';await get('source').fire('input');
+   assert.equal(get('office').disabled,true);await get('generate').click();
+   assert.ok(get('sections').children.flatMap(s=>s.children.map(c=>c.textContent)).filter(s=>s.startsWith('Asl manba')).every(s=>!s.includes('-sahifa')));
+   const pdf=(await import('../../src/pdf.mjs')).examplePdfBytes();
+   get('file').files=[{name:'dars.pdf',size:pdf.byteLength,arrayBuffer:async()=>pdf.buffer.slice(pdf.byteOffset,pdf.byteOffset+pdf.byteLength)}];
+   await get('file').fire('change');assert.match(get('status').textContent,/2 sahifa o‘qildi/);assert.equal(get('sourceLabel').value,'dars.pdf');
+   get('file').files=[{name:'x.docx',size:31*1024*1024,arrayBuffer:()=>{throw Error('must not read')}}];
+   await get('file').fire('change');assert.match(get('status').textContent,/30 MiB/);
+ }finally{globalThis.document=prev;}
+});

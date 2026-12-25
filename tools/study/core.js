@@ -14,7 +14,13 @@
     slides:'Taqdimot', referat:'Referat', independent:'Mustaqil ish', lesson:'Dars rejasi'
   };
   const line = value => clean(value ?? '', 4000);
-  const section = (heading, body, quote='') => ({heading, body, quote});
+  const section = (heading, body, quote='', quotePages=[]) => ({heading, body, quote, quotePages});
+  const pageTag = pages => pages?.length ? ' ('+pages.join(', ')+'-sahifa)' : '';
+  function sourcePagesFor(source, sourcePages) {
+    if(!Array.isArray(sourcePages)||sourcePages.length>400||sourcePages.some(p=>!p||!Number.isInteger(p.page)||p.page<1||p.page>400||typeof p.text!=='string'))return [];
+    if(sourcePages.map(p=>p.text).join('\n\n').trim()!==source.trim())return [];
+    return sourcePages;
+  }
   function snippets(source, count) {
     const text = clean(source, LIMIT);
     if (!Number.isInteger(count) || count < 1 || count > MAX_SLIDES) throw new RangeError('1–12 ta parcha tanlanadi.');
@@ -36,29 +42,31 @@
     if(count===1)return [unique[0]];
     return Array.from({length:count},(_,i)=>unique[Math.round(i*(unique.length-1)/(count-1))]);
   }
-  function createDraft({mode, title, author='', source='', sourceLabel='', count=5}={}) {
+  function createDraft({mode, title, author='', source='', sourceLabel='', count=5, sourcePages=[]}={}) {
     if(!Object.hasOwn(modes,mode)) throw new TypeError('Hujjat turini tanlang.');
     title=clean(title,150); author=clean(author,120); sourceLabel=clean(sourceLabel,300);
     if(!title) throw new Error('Mavzuni kiriting.');
     const quotes=snippets(source,count);
+    const verifiedPages=sourcePagesFor(source,sourcePages);
+    const pagesFor=qs=>[...new Set(qs.map(q=>verifiedPages.find(p=>p.text.includes(q))?.page).filter(Boolean))].sort((a,b)=>a-b);
     const reference=sourceLabel || 'Foydalanuvchi kiritgan matn (bibliografiya to‘ldirilmagan)';
     let sections;
     if(mode==='slides'){
       if(!quotes.length) throw new Error('Slayd uchun kamida bitta to‘liq mazmunli gap kiriting.');
-      sections=quotes.map((q,i)=>section('Asosiy fikr '+(i+1),q,q));
+      sections=quotes.map((q,i)=>section('Asosiy fikr '+(i+1),q,q,pagesFor([q])));
     } else if(mode==='lesson'){
       sections=[
         section('Dars maqsadi','O‘quv natijasini aniq, o‘lchanadigan shaklda yozing.'),
         section('Kirish — 5 daqiqa','Avvalgi bilimlarni faollashtiruvchi savol bering.'),
-        section('Yangi mavzu — 15 daqiqa','Manba asosida tushuntirish va misol tayyorlang.',quotes.slice(0,2).join('\n')),
-        section('Amaliy mashq — 15 daqiqa','Topshiriq, guruh yoki yakka ish va baholash mezonini kiriting.',quotes.slice(2,4).join('\n')),
+        section('Yangi mavzu — 15 daqiqa','Manba asosida tushuntirish va misol tayyorlang.',quotes.slice(0,2).join('\n'),pagesFor(quotes.slice(0,2))),
+        section('Amaliy mashq — 15 daqiqa','Topshiriq, guruh yoki yakka ish va baholash mezonini kiriting.',quotes.slice(2,4).join('\n'),pagesFor(quotes.slice(2,4))),
         section('Mustahkamlash — 7 daqiqa','Savol-javob va o‘quvchi tushunganini tekshirish.'),
         section('Uyga vazifa — 3 daqiqa','Vazifa va topshirish muddatini yozing.')
       ];
     } else {
       sections=[
         section('Kirish','Mavzuning dolzarbligi, ish maqsadi va vazifalarini o‘z so‘zingiz bilan yozing.'),
-        ...(quotes.length?quotes.map((q,i)=>section('Asosiy qism — '+(i+1)+'-fikr','Manba parchasini tahlil qiling va fikringizni dalillang.',q)):
+        ...(quotes.length?quotes.map((q,i)=>section('Asosiy qism — '+(i+1)+'-fikr','Manba parchasini tahlil qiling va fikringizni dalillang.',q,pagesFor([q]))):
           [section('Asosiy qism','Ishonchli manbalarni o‘qing, asosiy tushunchalar va dalillarni yozing.')]),
         ...(mode==='independent'?[section('Amaliy topshiriq','Masala, yechim bosqichlari va olingan natijani yozing.')]:[]),
         section('Xulosa','Ish davomida aniqlangan natijalar va xulosalarni o‘z so‘zingiz bilan yozing.'),
@@ -77,14 +85,15 @@
     const sections=d.sections.map(s=>{
       const heading=clean(s.heading,d.mode==='slides'?100:200), body=clean(s.body,d.mode==='slides'?650:4000), quote=clean(s.quote??'',d.mode==='slides'?350:800);
       if(!heading)throw new Error('Bo‘lim sarlavhasini kiriting.');
-      return {heading,body,quote};
+      const quotePages=Array.isArray(s.quotePages)&&s.quotePages.length<=400&&s.quotePages.every(n=>Number.isInteger(n)&&n>=1&&n<=400)?[...new Set(s.quotePages)].sort((a,b)=>a-b):[];
+      return {heading,body,quote,quotePages};
     });
     return {mode:d.mode,title,author,sourceLabel,sections};
   }
   function toText(input) {
     const d=validateDraft(input);
     return [modes[d.mode]+': '+d.title,d.author?'Tayyorladi: '+d.author:'','Qoralama: matn va manbalarni tekshiring.',
-      ...d.sections.flatMap((s,i)=>['\n'+(i+1)+'. '+s.heading,s.body,s.quote?'Manba parchasi: "'+s.quote+'"':'']),
+      ...d.sections.flatMap((s,i)=>['\n'+(i+1)+'. '+s.heading,s.body,s.quote?'Manba parchasi'+pageTag(s.quotePages)+': "'+s.quote+'"':'']),
       '\nManba: '+(d.sourceLabel||'Ko‘rsatilmagan')].filter(Boolean).join('\n')+'\n';
   }
   function toHtml(input) {
@@ -92,7 +101,7 @@
     // User strings are escaped before embedding. No executable content, tracking, or remote assets.
     const title=esc(d.title), source=html(d.sourceLabel||'Ko‘rsatilmagan');
     const cover=`<section id="s0" class="cover"><p class="eyebrow">Dono Quiz Uz • ${esc(modes[d.mode])}</p><h1>${title}</h1>${d.author?`<p>Tayyorladi: ${html(d.author)}</p>`:''}<p class="note">Qoralama: matn va manbalarni tekshiring.</p>${isSlides?'<a href="#s1">Boshlash →</a>':''}</section>`;
-    const sections=d.sections.map((s,i)=>`<section id="s${i+1}"><p class="eyebrow">${i+1} / ${d.sections.length}</p><h2>${html(s.heading)}</h2><p class="body">${html(s.body)}</p>${s.quote?`<blockquote><strong>Manba parchasi</strong><br>${html(s.quote)}<footer>${source}</footer></blockquote>`:''}${isSlides?`<nav><a href="#s${i}">← Oldingi</a> ${i+1<d.sections.length?`<a href="#s${i+2}">Keyingi →</a>`:'<a href="#s0">Boshiga</a>'}</nav>`:''}</section>`).join('');
+    const sections=d.sections.map((s,i)=>`<section id="s${i+1}"><p class="eyebrow">${i+1} / ${d.sections.length}</p><h2>${html(s.heading)}</h2><p class="body">${html(s.body)}</p>${s.quote?`<blockquote><strong>Manba parchasi${esc(pageTag(s.quotePages))}</strong><br>${html(s.quote)}<footer>${source}</footer></blockquote>`:''}${isSlides?`<nav><a href="#s${i}">← Oldingi</a> ${i+1<d.sections.length?`<a href="#s${i+2}">Keyingi →</a>`:'<a href="#s0">Boshiga</a>'}</nav>`:''}</section>`).join('');
     const css=`*{box-sizing:border-box}html{scroll-behavior:smooth}body{font:17px/1.6 system-ui,sans-serif;background:#f0f4fa;color:#17243a;margin:0}main{max-width:${isSlides?'1030':'800'}px;margin:auto;padding:20px}section{background:white;padding:clamp(24px,5vw,64px);margin:0 0 22px;border:1px solid #c7d4e4;border-radius:16px;overflow-wrap:anywhere;${isSlides?'min-height:65vh;scroll-margin-top:16px;display:flex;flex-direction:column;justify-content:center':''}}.cover{background:#17243a;color:white}.cover a{color:#bcddff}.eyebrow{font-size:.85rem;font-weight:750;color:#297a76;letter-spacing:.05em}.cover .eyebrow{color:#a3e0d7}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.2}h2{font-size:clamp(1.4rem,3vw,2.1rem);line-height:1.25}.body{white-space:normal;${isSlides?'font-size:clamp(1.15rem,2.5vw,1.7rem)':''}}blockquote{border-left:4px solid #297a76;margin:12px 0;padding:12px 16px;background:#f3f8fb;font-size:.95rem}footer,.note{font-size:.9rem}.note{opacity:.85}a{color:#18599c;font-weight:700}nav{display:flex;gap:18px;margin-top:20px}@media print{@page{size:${isSlides?'A4 landscape':'A4'};margin:14mm}body{background:white}main{max-width:none;padding:0}section{min-height:0;margin:0;border:0;border-radius:0;padding:8mm;break-inside:avoid;${isSlides?'break-after:page;page-break-after:always;min-height:160mm':''}}section:last-child{break-after:auto;page-break-after:auto}.cover{background:white;color:#17243a}.cover .eyebrow{color:#297a76}nav,section>a{display:none}}`;
     return '<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>'+title+'</title><style>'+css+'</style></head><body><main>'+cover+sections+'</main></body></html>';
   }
@@ -134,7 +143,7 @@
     const d=validateDraft(input);
     if(d.mode==='slides')throw new Error('Taqdimot uchun PPTX yoki HTML ishlating.');
     let body=wp(modes[d.mode],{bold:true,color:'297A76',size:24,keep:true})+wp(d.title,{bold:true,size:40,keep:true})+(d.author?wp('Tayyorladi: '+d.author):'')+wp('Qoralama: matn va manbalarni tekshiring.',{color:'666666',size:20});
-    for(const [i,s] of d.sections.entries()) body+=wp((i+1)+'. '+s.heading,{bold:true,size:30,keep:true})+wp(s.body)+(s.quote?wp('Manba parchasi: '+s.quote,{color:'344D5E',size:22})+wp('Manba: '+d.sourceLabel,{size:20,color:'666666'}):'');
+    for(const [i,s] of d.sections.entries()) body+=wp((i+1)+'. '+s.heading,{bold:true,size:30,keep:true})+wp(s.body)+(s.quote?wp('Manba parchasi'+pageTag(s.quotePages)+': '+s.quote,{color:'344D5E',size:22})+wp('Manba: '+d.sourceLabel,{size:20,color:'666666'}):'');
     body+=wp('Manba: '+d.sourceLabel,{size:20,color:'666666'});
     return zipStore([
       ['[Content_Types].xml',contentTypes([['word/document.xml','wordprocessingml.document.main']])],
@@ -167,7 +176,7 @@
     ]:[
       box(2,'Heading',500000,350000,11100000,1250000,s.heading,3200,'17243A',true),
       box(3,'Body',500000,1750000,11100000,3400000,s.body,2400,'17243A'),
-      box(4,'Source',500000,5250000,11100000,1250000,(s.quote?'Manba parchasi: '+s.quote+'\n':'')+'Manba: '+d.sourceLabel,1500,'344D5E')
+      box(4,'Source',500000,5250000,11100000,1250000,(s.quote?'Manba parchasi'+pageTag(s.quotePages)+': '+s.quote+'\n':'')+'Manba: '+d.sourceLabel,1500,'344D5E')
     ];
     return X+`<p:sld ${ns}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${bg}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>${group}${shapes.join('')}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
   }
