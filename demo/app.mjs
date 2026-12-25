@@ -1,6 +1,7 @@
-import { generateQuiz, gradeQuiz, formatQuizMarkdown } from '../src/quiz.mjs';
+import { generateQuiz, gradeQuiz, formatQuizMarkdown, generateFlashcards } from '../src/quiz.mjs';
 import { extractPdfPages } from '../src/pdf.mjs';
 const $ = id => document.getElementById(id);
+let cards = [], cardIndex = 0;
 let pages = null, quiz = [], activeUrl = null, sourceRevision = 0;
 function resetQuiz() {
   quiz = [];
@@ -12,13 +13,15 @@ function changeSource() {
   sourceRevision++;
   pages = null;
   resetQuiz();
+  resetCards();
   $('generate').disabled = false;
+  $('makeCards').disabled = false;
 }
 const standalone = location.protocol === 'file:' || document.documentElement.dataset.standalone === 'yes';
 if(standalone){$('file').accept='.txt,text/plain';$('fileLabel').textContent='TXT fayl';$('standaloneNotice').hidden=false;}
 const example = 'Temirbeton konstruksiya beton va armaturadan tashkil topadi. Beton siqilish kuchlarini yaxshi qabul qiladi. Poydevor inshoot yuklarini gruntga uzatadi. Armatura cho‘zilish kuchlarini qabul qiladi. Ko‘prik tayanchlari oraliq konstruksiyasidan keladigan yuklarni qabul qiladi. Suv o‘tkazgich inshooti yo‘l ko‘tarmasi ostidan suv o‘tkazadi.';
 $('example').onclick = () => { changeSource(); $('file').value = ''; $('lesson').value = example; $('status').textContent = 'Namuna yuklandi.'; };
-$('lesson').addEventListener('input', () => { changeSource(); $('file').value = ''; $('status').textContent = 'Matn o‘zgardi. Yangi test tuzing.'; });
+$('lesson').addEventListener('input', () => { changeSource(); $('file').value = ''; $('status').textContent = 'Matn o‘zgardi. Yangi test yoki kartochka tuzing.'; });
 $('file').addEventListener('change', async () => {
   const file = $('file').files[0];
   if (!file) return;
@@ -26,6 +29,7 @@ $('file').addEventListener('change', async () => {
   const revision = sourceRevision;
   $('lesson').value = '';
   $('generate').disabled = true;
+  $('makeCards').disabled = true;
   $('status').textContent = 'Fayl o‘qilmoqda…';
   try {
     if (file.name.toLowerCase().endsWith('.pdf')) {
@@ -44,7 +48,7 @@ $('file').addEventListener('change', async () => {
       pages = null; $('lesson').value = content; $('status').textContent = 'Matn yuklandi.';
     }
   } catch (e) { if (revision !== sourceRevision) return; pages = null; $('status').textContent = e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')||e.message.includes('TXT fayl')) ? e.message : e.name === 'PasswordException' ? 'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.' : 'Fayl o‘qilmadi. PDF.js o‘rnatilganini tekshiring yoki matn kiriting.'; }
-  finally { if (revision === sourceRevision) { $('generate').disabled = false; $('file').value = ''; } }
+  finally { if (revision === sourceRevision) { $('generate').disabled = false; $('makeCards').disabled = false; $('file').value = ''; } }
 });
 $('generate').onclick = () => {
   resetQuiz();
@@ -77,3 +81,37 @@ function saveOutput(text,mime,name){
 $('download').onclick = () => saveOutput(JSON.stringify(quiz,null,2),'application/json','dono-quiz.json');
 $('questions').onclick = () => saveOutput(formatQuizMarkdown(quiz,{includeAnswers:false}),'text/markdown;charset=utf-8','dono-test.md');
 $('key').onclick = () => saveOutput(formatQuizMarkdown(quiz),'text/markdown;charset=utf-8','dono-test-javoblar.md');
+
+// A source change discards the old flashcards, just like the old quiz.
+function resetCards() {
+  cards=[]; cardIndex=0; $('cards').hidden=true; $('cardBack').hidden=true;
+  for(const id of ['cardFront','cardAnswer','cardSource','cardProgress','cardKind']) $(id).textContent='';
+}
+function renderCard() {
+  const card=cards[cardIndex]; if(!card) return;
+  $('cardProgress').textContent=(cardIndex+1)+' / '+cards.length+' kartochka';
+  $('cardKind').textContent=card.kind==='definition'?'Matndagi ta’rifni eslang':'Bo‘sh joydagi so‘zni eslang';
+  $('cardFront').textContent=card.front;
+  $('cardAnswer').textContent=card.back;
+  $('cardSource').textContent='Manba'+(card.source.page?' ('+card.source.page+'-sahifa)':'')+': '+card.source.text;
+  $('cardBack').hidden=true;
+  $('revealCard').setAttribute('aria-expanded','false');
+  $('revealCard').textContent='Javobni ko‘rsatish';
+  $('prevCard').disabled=cardIndex===0; $('nextCard').disabled=cardIndex===cards.length-1;
+}
+$('makeCards').onclick=()=>{
+  resetCards();
+  try{
+    cards=generateFlashcards(pages||$('lesson').value,{count:Number($('count').value)});
+    $('status').textContent=cards.length?cards.length+' ta kartochka tayyor.':'Kartochkalar uchun yetarli to‘liq gaplar yo‘q.';
+    if(cards.length){ $('cards').hidden=false; renderCard(); }
+  } catch(e){ $('status').textContent=e.message; resetCards(); }
+};
+$('revealCard').onclick=()=>{
+  if(!cards.length)return;
+  const show=$('cardBack').hidden; $('cardBack').hidden=!show;
+  $('revealCard').setAttribute('aria-expanded',String(show));
+  $('revealCard').textContent=show?'Javobni yashirish':'Javobni ko‘rsatish';
+};
+$('prevCard').onclick=()=>{if(cardIndex>0){cardIndex--;renderCard();}};
+$('nextCard').onclick=()=>{if(cardIndex<cards.length-1){cardIndex++;renderCard();}};

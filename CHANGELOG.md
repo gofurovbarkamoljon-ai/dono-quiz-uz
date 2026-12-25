@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-25
+
+- Added source-grounded study flashcards with definition and cloze formats, reveal and navigation.
+- Preserve page provenance in the full PDF demo; reset cards on material changes.
+- Added regression tests for source fidelity, duplicates, input limits, and UI state.
+
 ## 0.2.0 - 2026-12-24
 
 - Fixed a root-path browser demo startup issue; added HTTP route integration tests.

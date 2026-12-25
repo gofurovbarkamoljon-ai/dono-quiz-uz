@@ -133,3 +133,36 @@ export function formatQuizMarkdown(quiz, { includeAnswers = true } = {}) {
   const answers = quiz.map((q,i)=> (i+1)+'. '+String.fromCharCode(65+q.answerIndex)+') '+safe(q.answer)+' — Manba: '+safe(q.source?.text)).join('\n');
   return '# DONO Quiz Uz — test\n\n'+questions+(includeAnswers?'\n\n## Javoblar va manbalar\n\n'+answers:'')+'\n';
 }
+
+/**
+ * Source-backed study cards. Explicit dash definitions are prioritized;
+ * other cards hide a distinctive word from the original sentence.
+ * No generated definitions, distractors, data persistence, or external service.
+ */
+export function generateFlashcards(input, { count = 10, seed } = {}) {
+  if (!Number.isInteger(count) || count < 1 || count > 50) throw new RangeError('count must be 1–50');
+  const pages = normalizePages(input), random = rngFrom(seed);
+  const definitions = [], blanks = [], seen = new Set();
+  for (const p of pages) {
+    for (const raw of p.text.split(/(?<=[.!?])\s+|\n+/u)) {
+      const sentence = raw.trim(), key = normalize(sentence);
+      if (sentence.length < 18 || sentence.length > 350 || /https?:\/\/|www\.|_{3,}|\?$/.test(sentence) || seen.has(key)) continue;
+      const words = tokens(sentence);
+      if (words.length < 4) continue;
+      seen.add(key);
+      const source = { text: sentence, page: p.page };
+      const def = sentence.match(/^([\p{L}\p{M}][\p{L}\p{M}‘’ʻʼ' -]{1,79})\s+[—–]\s+(.+)$/u);
+      if (def && def[2].trim().length >= 8 && tokens(def[1]).length <= 8 && tokens(def[2]).length >= 3) {
+        definitions.push({ kind:'definition', front:def[1].trim(), back:def[2].trim(), source });
+        continue;
+      }
+      const counts = new Map();
+      for (const token of words) counts.set(token.key, (counts.get(token.key) || 0) + 1);
+      const candidates = shuffle(words.filter(w => good(w) && counts.get(w.key) === 1), random)
+        .sort((a,b) => Math.min(b.word.length,12)-Math.min(a.word.length,12));
+      const a = candidates[0];
+      if (a) blanks.push({ kind:'cloze', front:sentence.slice(0,a.start)+'_____'+sentence.slice(a.end), back:a.word, source });
+    }
+  }
+  return [...shuffle(definitions,random), ...shuffle(blanks,random)].slice(0,count).map((card,i)=>({id:i+1,...card}));
+}
