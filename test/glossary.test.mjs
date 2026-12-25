@@ -72,3 +72,24 @@ test('browser-equivalent glossary uses safe text, actual PDF source pages, TXT e
   get('makeGlossary').onclick();get('downloadGlossary').onclick();assert.doesNotMatch(await blobs[2].text(),/-sahifa/);
  }finally{URL.createObjectURL=oldCreate;URL.revokeObjectURL=oldRevoke;delete globalThis.document;delete globalThis.location;}
 });
+
+test('glossary downranks auxiliary verbs and phrases in Latin and Cyrillic without discarding real terms or definitions',()=>{
+ const fixture=[
+  {page:2,text:"Beton siqilish kuchlarini qabul qiladi. Armatura cho‘zilish kuchlarini qabul qiladi. Temirbeton konstruksiya mustahkamligini ta’minlaydi. Beton qabul tartibi loyiha hujjatida yozilgan."},
+  {page:3,text:"Бетон сиқилиш кучларини қабул қилади. Арматура чўзилиш кучларини қабул қилади. Темирбетон конструкция мустаҳкамлигини таъминлайди. Қабул тартиби ҳужжатда белгиланган."},
+  {page:4,text:"Qabul — hujjatlarni tegishli tartibda olish jarayoni."}
+ ];
+ const context=generateGlossary(fixture.slice(0,2),{count:50});
+ const normalize=x=>x.toLocaleLowerCase('uz');
+ const terms=new Map(context.map(r=>[normalize(r.term),r]));
+ for(const word of ['qiladi','қилади','ta’minlaydi','таъминлайди'])assert.equal(terms.has(word),false);
+ assert.equal(terms.get('qabul').sentenceCount,1);
+ assert.equal(terms.get('қабул').sentenceCount,1);
+ assert.match(terms.get('qabul').source.text,/qabul tartibi/);
+ assert.match(terms.get('қабул').source.text,/Қабул тартиби/);
+ for(const word of ['beton','armatura','temirbeton','бетон','арматура','темирбетон'])assert.ok(terms.has(word),word);
+ for(const row of context)assert.ok(fixture.find(p=>p.page===row.source.page).text.includes(row.source.text));
+ const withDefinition=generateGlossary(fixture,{count:50});
+ assert.equal(withDefinition[0].term,'Qabul');assert.equal(withDefinition[0].kind,'definition');
+ assert.equal(withDefinition[0].source.page,4);
+});

@@ -168,6 +168,15 @@ function definitionParts(sentence) {
   return null;
 }
 
+// A narrow glossary-only filter: common auxiliary verbs are not useful
+// candidate terms. Do not change quiz/card generation or explicit definitions.
+// Suppress "qabul" only in the auxiliary phrase, not in e.g. "qabul tartibi".
+const GLOSSARY_AUX = new Set((
+  "qiladi qildilar qilgan qilinadi qilindi qilmoqda qilish beradi beriladi bergan beruvchi bo'lmoqda bo'lganligini bo'lishi etadi etiladi etilgan etuvchi ta'minlaydi " +
+  "қилади қилдилар қилган қилинади қилинди қилмоқда қилиш беради берилади берган берувчи бўлмоқда бўлганлигини бўлиши этади этилади этилган этувчи таъминлайди"
+).split(' ').map(normalize));
+const GLOSSARY_ACCEPT = new Set(['qabul','қабул']);
+const GLOSSARY_ACCEPT_VERB = /^(?:qil|қил|et|эт)/u;
 /** Source-only glossary. Definitions are copied, never authored.
  * Other words are candidate study terms with exact context, NOT definitions.
  * Frequencies count distinct eligible source sentences, not whole-document word counts.
@@ -186,8 +195,11 @@ export function generateGlossary(input,{count=10}={}){
       for(const token of tokens(def.term))definedWords.add(token.key);
     }
     const used=new Set();
-    for(const w of item.words){
-      if(!good(w)||used.has(w.key))continue;used.add(w.key);
+    for(let i=0;i<item.words.length;i++){
+      const w=item.words[i],next=item.words[i+1];
+      const auxiliaryPhrase=GLOSSARY_ACCEPT.has(w.key)&&next&&GLOSSARY_ACCEPT_VERB.test(next.key)&&GLOSSARY_AUX.has(next.key)
+        && /^\s+$/u.test(item.text.slice(w.end,next.start));
+      if(!good(w)||GLOSSARY_AUX.has(w.key)||auxiliaryPhrase||used.has(w.key))continue;used.add(w.key);
       const prior=words.get(w.key);
       if(prior)prior.sentenceCount++;
       else words.set(w.key,{kind:'context',term:w.word,sentenceCount:1,source});
