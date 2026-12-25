@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 — 2026-12-25
+
+- Prevent source-backed alternative answers from being treated as wrong in cloze/concept questions.
+- Skip ambiguous one-word blanks in both quizzes and study cards; normalize whitespace and final punctuation for comparisons without changing verbatim source.
+- Add regression cases for repeated sentence templates, Latin/Cyrillic and PDF provenance.
+
 ## 0.9.0 — 2026-12-25
 
 - Direct local DOCX input on the quiz and flashcard page with a synthetic Word sample.
