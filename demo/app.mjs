@@ -1,10 +1,37 @@
-import { generateQuiz, gradeQuiz, formatQuizMarkdown, generateFlashcards } from '../src/quiz.mjs';
+import { generateQuiz, formatQuizMarkdown, generateFlashcards, gradePracticeRound, editQuizQuestions, formatQuizPrint } from '../src/quiz.mjs';
 import { extractPdfPages } from '../src/pdf.mjs';
 const $ = id => document.getElementById(id);
 let cards = [], cardIndex = 0;
-let pages = null, quiz = [], activeUrl = null, sourceRevision = 0;
+let pages = null, quiz = [], fullQuiz = [], activeUrl = null, sourceRevision = 0;
+let masteredIds = [], roundCount = 0, retryQuestions = null, roundGraded = false;
+let answerInputs = [], submitAnswer = null, teacherFields = [];
+function closeTeacher() {
+  $('teacherEditor').hidden = true;
+  $('editTeacher').setAttribute('aria-expanded', 'false');
+  $('teacherQuestions').replaceChildren();
+  $('teacherStatus').textContent = '';
+  teacherFields = [];
+}
+function updatePracticeProgress() {
+  $('practiceProgress').textContent = fullQuiz.length
+    ? 'O‘zlashtirildi: ' + masteredIds.length + ' / ' + fullQuiz.length + '. Tekshirilgan urinishlar: ' + roundCount + '.'
+    : '';
+}
+function resetPractice() {
+  masteredIds = []; roundCount = 0; retryQuestions = null; roundGraded = false;
+  $('retryMistakes').hidden = true;
+  updatePracticeProgress();
+}
+function clearPrint() {
+  if (document.body) document.body.classList.remove('dono-printing');
+  $('printText').textContent = '';
+}
+if (typeof window !== 'undefined') window.addEventListener('afterprint', clearPrint);
+
 function resetQuiz() {
-  quiz = [];
+  quiz = []; fullQuiz = [];
+  resetPractice(); closeTeacher(); clearPrint();
+  answerInputs = []; submitAnswer = null;
   $('quiz').hidden = true;
   $('answers').replaceChildren();
   $('result').textContent = '';
@@ -50,37 +77,117 @@ $('file').addEventListener('change', async () => {
   } catch (e) { if (revision !== sourceRevision) return; pages = null; $('status').textContent = e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')||e.message.includes('TXT fayl')) ? e.message : e.name === 'PasswordException' ? 'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.' : 'Fayl o‘qilmadi. PDF.js o‘rnatilganini tekshiring yoki matn kiriting.'; }
   finally { if (revision === sourceRevision) { $('generate').disabled = false; $('makeCards').disabled = false; $('file').value = ''; } }
 });
+function renderPracticeRound(questions) {
+  quiz = questions;
+  retryQuestions = null; roundGraded = false; answerInputs = []; submitAnswer = null;
+  $('retryMistakes').hidden = true;
+  $('quiz').hidden = !quiz.length; $('answers').replaceChildren(); $('result').textContent = '';
+  for (const [index, q] of quiz.entries()) {
+    const field = document.createElement('fieldset'), legend = document.createElement('legend');
+    legend.textContent = (index + 1) + '. ' + q.question + (q.source.page ? ' (' + q.source.page + '-sahifa)' : '');
+    field.append(legend);
+    q.choices.forEach((choice, i) => {
+      const label = document.createElement('label'), radio = document.createElement('input');
+      radio.type = 'radio'; radio.name = 'q' + q.id; radio.value = String(i);
+      answerInputs.push(radio); label.append(radio, document.createTextNode(choice)); field.append(label);
+    });
+    const feedback = document.createElement('p'); feedback.dataset.feedback = String(q.id); field.append(feedback); $('answers').append(field);
+  }
+  if (quiz.length) {
+    submitAnswer = document.createElement('button'); submitAnswer.type = 'submit'; submitAnswer.textContent = 'Javoblarni tekshirish'; $('answers').append(submitAnswer);
+  }
+  updatePracticeProgress();
+}
 $('generate').onclick = () => {
   resetQuiz();
   try {
-    quiz = generateQuiz(pages || $('lesson').value, { count: Number($('count').value), mode: $('mode').value });
-    $('status').textContent = quiz.length ? quiz.length + ' ta savol tayyor.' : 'Matn yoki turli so‘zlar yetarli emas. Yana bir necha gap kiriting.';
-    $('quiz').hidden = quiz.length === 0; $('answers').replaceChildren(); $('result').textContent = '';
-    for (const q of quiz) {
-      const field = document.createElement('fieldset'), legend = document.createElement('legend');
-      legend.textContent = q.id + '. ' + q.question + (q.source.page ? ' (' + q.source.page + '-sahifa)' : '');
-      field.append(legend);
-      q.choices.forEach((choice, i) => { const label = document.createElement('label'), radio = document.createElement('input'); radio.type = 'radio'; radio.name = 'q'+q.id; radio.value = String(i); label.append(radio, document.createTextNode(choice)); field.append(label); });
-      const feedback = document.createElement('p'); feedback.dataset.feedback = String(q.id); field.append(feedback); $('answers').append(field);
-    }
-    if (quiz.length) { const button = document.createElement('button'); button.type = 'submit'; button.textContent = 'Javoblarni tekshirish'; $('answers').append(button); }
+    fullQuiz = generateQuiz(pages || $('lesson').value, { count: Number($('count').value), mode: $('mode').value });
+    $('status').textContent = fullQuiz.length ? fullQuiz.length + ' ta savol tayyor.' : 'Matn yoki turli so‘zlar yetarli emas. Yana bir necha gap kiriting.';
+    renderPracticeRound(fullQuiz);
   } catch (e) { $('status').textContent = e.message; $('quiz').hidden = true; }
 };
 $('answers').onsubmit = event => {
   event.preventDefault();
+  if (!quiz.length || roundGraded) return;
   const data = new FormData(event.currentTarget);
-  const grade = gradeQuiz(quiz, quiz.map(q => data.has('q'+q.id) ? Number(data.get('q'+q.id)) : null));
-  $('result').textContent = 'Natija: ' + grade.score + ' / ' + grade.total + ' (' + grade.percentage + '%)';
-  grade.items.forEach((item,i) => {const node = $('answers').querySelector('[data-feedback="'+quiz[i].id+'"]'); node.className=item.correct?'correct':'incorrect'; node.textContent=(item.correct?'To‘g‘ri! ':'To‘g‘ri javob: '+item.answer+'. ')+'Manba: '+item.source.text;});
+  const round = gradePracticeRound(quiz, quiz.map(q => data.has('q'+q.id) ? Number(data.get('q'+q.id)) : null), masteredIds);
+  masteredIds = round.masteredIds; retryQuestions = round.remaining; roundCount++; roundGraded = true;
+  const grade = round.grade;
+  $('result').textContent = 'Natija: ' + grade.score + ' / ' + grade.total + ' (' + grade.percentage + '%)' +
+    (retryQuestions.length ? '. Qayta mashq qilish: ' + retryQuestions.length + ' ta.' : masteredIds.length === fullQuiz.length ? '. Hammasi o‘zlashtirildi!' : '');
+  grade.items.forEach((item,i) => {
+    const node = $('answers').querySelector('[data-feedback="'+quiz[i].id+'"]');
+    node.className=item.correct?'correct':'incorrect';
+    node.textContent=(item.correct?'To‘g‘ri! ':'To‘g‘ri javob: '+item.answer+'. ')+(quiz[i].edited?'O‘qituvchi tahriri. Asl manba: ':'Manba: ')+item.source.text;
+  });
+  for (const radio of answerInputs) radio.disabled = true;
+  if (submitAnswer) submitAnswer.disabled = true;
+  $('retryMistakes').hidden = !retryQuestions.length;
+  updatePracticeProgress();
 };
+$('retryMistakes').onclick = () => {
+  if (roundGraded && retryQuestions?.length) renderPracticeRound(retryQuestions);
+};
+$('restartPractice').onclick = () => {
+  if (!fullQuiz.length) return;
+  resetPractice(); renderPracticeRound(fullQuiz);
+};
+$('editTeacher').onclick = () => {
+  if (!$('teacherEditor').hidden) { closeTeacher(); return; }
+  if (!fullQuiz.length) return;
+  closeTeacher();
+  $('teacherEditor').hidden = false; $('editTeacher').setAttribute('aria-expanded','true');
+  for (const [index, q] of fullQuiz.entries()) {
+    const field = document.createElement('fieldset'), legend = document.createElement('legend');
+    legend.textContent = (index + 1) + '-savol'; field.append(legend);
+    const questionLabel = document.createElement('label'), question = document.createElement('textarea');
+    questionLabel.textContent = 'Savol matni'; question.value = q.question; question.maxLength = 500; question.rows = 2; question.required = true;
+    questionLabel.append(question); field.append(questionLabel);
+    const options = [];
+    q.choices.forEach((choice, i) => {
+      const row = document.createElement('div'); row.className = 'teacher-option';
+      const answerLabel = document.createElement('label'), answer = document.createElement('input');
+      answerLabel.textContent = String.fromCharCode(65 + i) + ') variant'; answer.type = 'text'; answer.value = choice; answer.maxLength = 350; answer.required = true;
+      answerLabel.append(answer);
+      const correctLabel = document.createElement('label'), correct = document.createElement('input');
+      correct.type = 'radio'; correct.name = 'teacher-answer-'+q.id; correct.value = String(i); correct.checked = i === q.answerIndex;
+      correctLabel.append(correct, document.createTextNode('To‘g‘ri')); row.append(answerLabel, correctLabel); field.append(row);
+      options.push({answer, correct});
+    });
+    const source = document.createElement('p'); source.className = 'sub';
+    source.textContent = 'Asl manba'+(q.source.page?' ('+q.source.page+'-sahifa)':'')+': '+q.source.text; field.append(source);
+    $('teacherQuestions').append(field);
+    teacherFields.push({id:q.id, question, options});
+  }
+};
+$('teacherForm').onsubmit = event => {
+  event.preventDefault();
+  if (!fullQuiz.length || !teacherFields.length) return;
+  try {
+    const drafts = teacherFields.map(f => ({id:f.id, question:f.question.value, choices:f.options.map(o=>o.answer.value), answerIndex:f.options.findIndex(o=>o.correct.checked)}));
+    fullQuiz = editQuizQuestions(fullQuiz, drafts);
+    resetPractice(); renderPracticeRound(fullQuiz); closeTeacher();
+    $('status').textContent = 'O‘qituvchi tahriri saqlandi. Yangi mashq boshlandi.';
+    $('result').textContent = 'Tahrirlar saqlandi. Yangi testni yeching.';
+  } catch(error) { $('teacherStatus').textContent = error.message; }
+};
+$('cancelTeacher').onclick = closeTeacher;
+function printQuiz(answerKey) {
+  if (!fullQuiz.length) return;
+  $('printText').textContent = formatQuizPrint(fullQuiz,{answerKey});
+  document.body.classList.add('dono-printing');
+  try { window.print(); } catch (error) { clearPrint(); $('status').textContent = 'Chop etish ochilmadi: '+error.message; }
+}
+$('printWorksheet').onclick = () => printQuiz(false);
+$('printKey').onclick = () => printQuiz(true);
 function saveOutput(text,mime,name){
   if(activeUrl)URL.revokeObjectURL(activeUrl);
   activeUrl=URL.createObjectURL(new Blob([text],{type:mime}));
   const a=document.createElement('a');a.href=activeUrl;a.download=name;a.click();
 }
-$('download').onclick = () => saveOutput(JSON.stringify(quiz,null,2),'application/json','dono-quiz.json');
-$('questions').onclick = () => saveOutput(formatQuizMarkdown(quiz,{includeAnswers:false}),'text/markdown;charset=utf-8','dono-test.md');
-$('key').onclick = () => saveOutput(formatQuizMarkdown(quiz),'text/markdown;charset=utf-8','dono-test-javoblar.md');
+$('download').onclick = () => saveOutput(JSON.stringify(fullQuiz,null,2),'application/json','dono-quiz.json');
+$('questions').onclick = () => saveOutput(formatQuizMarkdown(fullQuiz,{includeAnswers:false}),'text/markdown;charset=utf-8','dono-test.md');
+$('key').onclick = () => saveOutput(formatQuizMarkdown(fullQuiz),'text/markdown;charset=utf-8','dono-test-javoblar.md');
 
 // A source change discards the old flashcards, just like the old quiz.
 function resetCards() {

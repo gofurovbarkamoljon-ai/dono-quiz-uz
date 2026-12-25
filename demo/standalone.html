@@ -2,11 +2,23 @@
 <html lang="uz" data-standalone="yes"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DONO Quiz Uz</title><style>:root{color-scheme:dark;font:17px/1.6 system-ui,sans-serif;background:#0e1220;color:#f4f6ff}*{box-sizing:border-box}body{margin:0}main{max-width:920px;margin:auto;padding:24px}header{display:flex;gap:16px;align-items:center;padding:22px 0 30px}.mark{background:linear-gradient(135deg,#6956ef,#20ae94);border-radius:16px;width:66px;height:66px;display:grid;place-items:center;font-size:2.1rem;font-weight:900;flex-shrink:0}.eyebrow{font-size:.75rem;font-weight:800;color:#a9a0ff;letter-spacing:.1em;margin:0}h1{font-size:clamp(1.9rem,5vw,3.1rem);line-height:1.1;margin:5px 0}h2{font-size:1.25rem;margin-top:0}.sub{color:#bbc5d9;margin:5px 0}.panel{background:#191f31;border:1px solid #36405b;border-radius:18px;padding:clamp(16px,3vw,28px);margin-bottom:22px}label{display:grid;gap:5px;font-weight:650}textarea,select,input{font:inherit;color:#edf2ff;background:#101522;border:1px solid #465271;border-radius:9px;padding:10px;width:100%}input[type=radio]{width:auto}textarea{resize:vertical}.controls{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.controls label{flex:1;min-width:140px}button{font:inherit;font-weight:700;border:0;background:#7864ee;color:white;padding:10px 17px;border-radius:10px;cursor:pointer;margin:5px 0}.secondary{background:#29334d}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b5a5ff;outline-offset:3px}fieldset{border:1px solid #414c67;border-radius:12px;margin:15px 0;padding:12px}fieldset label{display:flex;align-items:center;gap:7px;padding:6px;font-weight:500}legend{font-weight:800}footer{font-size:.85rem;color:#a8b3c9}.correct{color:#7be5ae}.incorrect{color:#ffc1aa}#result{font-weight:750;font-size:1.2rem}#status{color:#b6b1ff}[hidden]{display:none}@media(max-width:550px){main{padding:15px}.mark{width:48px;height:48px;font-size:1.6rem}header{align-items:flex-start}}
 
 .card-front{font-size:1.25rem;font-weight:700;overflow-wrap:anywhere}#cardBack{border-top:1px solid #414c67;margin-top:12px;padding-top:8px;overflow-wrap:anywhere}button:disabled{opacity:.5;cursor:not-allowed}
+
+.teacher-option{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin:8px 0}.teacher-option>label:first-child{flex:1;min-width:190px;display:grid}.teacher-option>label:last-child{display:flex;align-items:center;white-space:nowrap}.teacher-option input[type=text]{width:100%}
+#printArea{display:none}
+@media print {
+ body.dono-printing{background:white;color:black;color-scheme:light}
+ body.dono-printing main{max-width:none;padding:0}
+ body.dono-printing main>*:not(#printArea){display:none!important}
+ body.dono-printing #printArea{display:block!important}
+ body.dono-printing #printText{font:12pt/1.5 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:black;margin:0}
+}
 </style></head>
 <body><main><header><div class="mark">D</div><div><p class="eyebrow">OCHIQ KODLI TA’LIM MODULI</p><h1>DONO Quiz Uz</h1><p class="sub">Matn va PDF’dan manbali testlar va o‘quv kartochkalari. Ma’lumotlar qurilmangizda qoladi.</p></div></header>
 <section class="panel"><h2>1. Dars materialini kiriting</h2><p class="sub" id="standaloneNotice" hidden>Bu bir faylli oflayn versiya matn va TXT uchun. PDF import uchun to‘liq versiyani ishlating.</p><label>Dars matni<textarea id="lesson" rows="9" placeholder="Kamida bir necha to‘liq gap kiriting..."></textarea></label>
 <div class="controls"><label><span id="fileLabel">TXT yoki PDF fayl</span><input type="file" id="file" accept=".txt,.pdf,application/pdf,text/plain"></label><label>Savol / kartochka soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><button id="generate">Test tuzish</button> <button id="makeCards" class="secondary">Kartochkalar tuzish</button> <button id="example" class="secondary">Namunaviy dars</button></section>
-<section class="panel" id="quiz" hidden><h2>2. Testni yeching</h2><form id="answers"></form><div id="result" role="status" aria-live="polite"></div><div class="controls"><button id="download" class="secondary">JSON eksport</button><button id="questions" class="secondary">Test varag‘i (Markdown)</button><button id="key" class="secondary">Javoblar bilan (Markdown)</button></div></section>
+<section class="panel" id="quiz" hidden><h2>2. Testni yeching</h2><form id="answers"></form><div id="result" role="status" aria-live="polite"></div><p class="sub" id="practiceProgress" role="status" aria-live="polite"></p><div class="controls"><button type="button" id="retryMistakes" hidden>Xato / javobsiz savollarni qayta mashq qilish</button><button type="button" id="restartPractice" class="secondary">Hammasini qayta boshlash</button></div><p class="sub">Mashq natijasi faqat shu ochiq sahifada turadi. Eksport va chop etish to‘liq test uchun.</p><div class="controls"><button id="download" class="secondary">JSON eksport</button><button id="questions" class="secondary">Test varag‘i (Markdown)</button><button id="key" class="secondary">Javoblar bilan (Markdown)</button></div><div class="controls"><button type="button" id="editTeacher" class="secondary" aria-controls="teacherEditor" aria-expanded="false">O‘qituvchi: savollarni tahrirlash</button><button type="button" id="printWorksheet" class="secondary">Test varag‘ini chop etish</button><button type="button" id="printKey" class="secondary">Alohida javoblar kalitini chop etish</button></div></section>
+<section class="panel" id="teacherEditor" hidden aria-labelledby="teacherHeading"><h2 id="teacherHeading">O‘qituvchi tahriri</h2><p class="sub">Savol, variant va to‘g‘ri javobni tekshiring. Tahrir asl manba gapini o‘zgartirmaydi; yangi mazmun uchun o‘qituvchi javobgar. Saqlash mashq natijalarini tozalaydi.</p><form id="teacherForm"><div id="teacherQuestions"></div><p id="teacherStatus" role="status" aria-live="polite"></p><button type="submit">Tahrirlarni saqlash</button> <button type="button" id="cancelTeacher" class="secondary">Bekor qilish</button></form></section>
+<section id="printArea" aria-hidden="true"><pre id="printText"></pre></section>
 <section class="panel" id="cards" hidden aria-labelledby="cardHeading"><h2 id="cardHeading">O‘quv kartochkalari</h2><p id="cardProgress" role="status" aria-live="polite"></p><p class="sub" id="cardKind"></p><p id="cardFront" class="card-front"></p><button id="revealCard" aria-controls="cardBack" aria-expanded="false">Javobni ko‘rsatish</button><div id="cardBack" hidden aria-live="polite"><p id="cardAnswer" class="correct"></p><p id="cardSource" class="sub"></p></div><div class="controls"><button id="prevCard" class="secondary">Oldingi</button><button id="nextCard" class="secondary">Keyingi</button></div><p class="sub">Kartochkalar faqat berilgan matndan olinadi. Javobni ochishdan oldin eslab ko‘ring.</p></section>
 <footer>MIT litsenziyasi · PDF.js ixtiyoriy kutubxona · Savollarni o‘qituvchi tekshirishi tavsiya etiladi.</footer></main><script type="module">/**
  * DONO Quiz Uz. Source-grounded, local multiple-choice quiz generation.
@@ -140,7 +152,7 @@ function formatQuizMarkdown(quiz, { includeAnswers = true } = {}) {
     '### '+(i+1)+'. '+safe(q.question)+(q.source?.page ? ' (sahifa '+q.source.page+')' : ''),
     ...q.choices.map((choice,j)=>'- '+String.fromCharCode(65+j)+') '+safe(choice))
   ].join('\n')).join('\n\n');
-  const answers = quiz.map((q,i)=> (i+1)+'. '+String.fromCharCode(65+q.answerIndex)+') '+safe(q.answer)+' — Manba: '+safe(q.source?.text)).join('\n');
+  const answers = quiz.map((q,i)=> (i+1)+'. '+String.fromCharCode(65+q.answerIndex)+') '+safe(q.answer)+(q.edited?' — O‘qituvchi tahriri. Asl manba: ':' — Manba: ')+safe(q.source?.text)).join('\n');
   return '# DONO Quiz Uz — test\n\n'+questions+(includeAnswers?'\n\n## Javoblar va manbalar\n\n'+answers:'')+'\n';
 }
 
@@ -175,6 +187,55 @@ function generateFlashcards(input, { count = 10, seed } = {}) {
     }
   }
   return [...shuffle(definitions,random), ...shuffle(blanks,random)].slice(0,count).map((card,i)=>({id:i+1,...card}));
+}
+
+/** Grade a single practice round, returning unresolved questions and cumulative mastered IDs.
+ * The caller keeps the session in memory; this helper does not store any data.
+ */
+function gradePracticeRound(quiz, answers, masteredIds = []) {
+  const grade = gradeQuiz(quiz, answers);
+  const mastered = new Set(masteredIds);
+  const remaining = [];
+  grade.items.forEach((item, i) => {
+    if (item.correct) mastered.add(item.id);
+    else remaining.push(quiz[i]);
+  });
+  return { grade, remaining, masteredIds: [...mastered] };
+}
+
+/** Validate a complete teacher edit atomically; never change the exact original source. */
+function editQuizQuestions(quiz, drafts) {
+  if (!Array.isArray(quiz) || !Array.isArray(drafts) || quiz.length !== drafts.length) throw new TypeError('Savollar soni mos kelmadi.');
+  return quiz.map((q, i) => {
+    const d = drafts[i], fail = message => { throw new RangeError((i + 1) + '-savol: ' + message); };
+    if (!d || d.id !== q.id) fail('Savol mos kelmadi.');
+    if (typeof d.question !== 'string' || !d.question.trim() || d.question.length > 500) fail('Savol matni 1–500 belgi bo‘lishi kerak.');
+    const question = d.question.trim();
+    if (!Array.isArray(d.choices) || d.choices.length !== q.choices.length || d.choices.some(c => typeof c !== 'string' || !c.trim() || c.length > 350)) fail('Har bir variant 1–350 belgi bo‘lishi kerak.');
+    const choices = d.choices.map(c => c.trim());
+    const keys = choices.map(c => normalize(c).replace(/\s+/gu, ' '));
+    if (new Set(keys).size !== choices.length) fail('Javob variantlari takrorlanmasligi kerak.');
+    if (!Number.isInteger(d.answerIndex) || d.answerIndex < 0 || d.answerIndex >= choices.length) fail('Bitta to‘g‘ri javobni tanlang.');
+    const edited = !!q.edited || question !== q.question || d.answerIndex !== q.answerIndex || choices.some((c, j) => c !== q.choices[j]);
+    return { ...q, question, choices, answerIndex: d.answerIndex, answer: choices[d.answerIndex], ...(edited ? { edited: true } : {}) };
+  });
+}
+
+/** Text for an isolated printable worksheet or a separate answer key. */
+function formatQuizPrint(quiz, { answerKey = false } = {}) {
+  if (!Array.isArray(quiz)) throw new TypeError('Expected quiz array');
+  const letter = index => String.fromCharCode(65 + index);
+  if (answerKey) {
+    return 'DONO Quiz Uz — Javoblar kaliti\n\n' + quiz.map((q, i) =>
+      (i + 1) + '. ' + letter(q.answerIndex) + ') ' + q.answer +
+      (q.edited ? ' [O‘qituvchi tahrirlagan]' : '') +
+      '\nAsl manba' + (q.source.page ? ' (' + q.source.page + '-sahifa)' : '') + ': ' + q.source.text
+    ).join('\n\n') + '\n';
+  }
+  return 'DONO Quiz Uz — Test varag‘i\nIsm: ____________________  Sana: __________\n\n' +
+    quiz.map((q, i) => (i + 1) + '. ' + q.question +
+      (q.source.page ? ' (' + q.source.page + '-sahifa)' : '') + '\n' +
+      q.choices.map((c, j) => '   ' + letter(j) + ') ' + c).join('\n')).join('\n\n') + '\n';
 }
 
 /** Adapter for PDF.js 4.x: extracts only embedded text, locally. */
@@ -238,9 +299,36 @@ async function readPdf(bytes, options) {
 
 const $ = id => document.getElementById(id);
 let cards = [], cardIndex = 0;
-let pages = null, quiz = [], activeUrl = null, sourceRevision = 0;
+let pages = null, quiz = [], fullQuiz = [], activeUrl = null, sourceRevision = 0;
+let masteredIds = [], roundCount = 0, retryQuestions = null, roundGraded = false;
+let answerInputs = [], submitAnswer = null, teacherFields = [];
+function closeTeacher() {
+  $('teacherEditor').hidden = true;
+  $('editTeacher').setAttribute('aria-expanded', 'false');
+  $('teacherQuestions').replaceChildren();
+  $('teacherStatus').textContent = '';
+  teacherFields = [];
+}
+function updatePracticeProgress() {
+  $('practiceProgress').textContent = fullQuiz.length
+    ? 'O‘zlashtirildi: ' + masteredIds.length + ' / ' + fullQuiz.length + '. Tekshirilgan urinishlar: ' + roundCount + '.'
+    : '';
+}
+function resetPractice() {
+  masteredIds = []; roundCount = 0; retryQuestions = null; roundGraded = false;
+  $('retryMistakes').hidden = true;
+  updatePracticeProgress();
+}
+function clearPrint() {
+  if (document.body) document.body.classList.remove('dono-printing');
+  $('printText').textContent = '';
+}
+if (typeof window !== 'undefined') window.addEventListener('afterprint', clearPrint);
+
 function resetQuiz() {
-  quiz = [];
+  quiz = []; fullQuiz = [];
+  resetPractice(); closeTeacher(); clearPrint();
+  answerInputs = []; submitAnswer = null;
   $('quiz').hidden = true;
   $('answers').replaceChildren();
   $('result').textContent = '';
@@ -286,37 +374,117 @@ $('file').addEventListener('change', async () => {
   } catch (e) { if (revision !== sourceRevision) return; pages = null; $('status').textContent = e.message && (e.message.includes('MiB')||e.message.includes('Bir faylli')||e.message.includes('TXT fayl')) ? e.message : e.name === 'PasswordException' ? 'PDF parol bilan himoyalangan. Ochiq nusxadan foydalaning.' : 'Fayl o‘qilmadi. PDF.js o‘rnatilganini tekshiring yoki matn kiriting.'; }
   finally { if (revision === sourceRevision) { $('generate').disabled = false; $('makeCards').disabled = false; $('file').value = ''; } }
 });
+function renderPracticeRound(questions) {
+  quiz = questions;
+  retryQuestions = null; roundGraded = false; answerInputs = []; submitAnswer = null;
+  $('retryMistakes').hidden = true;
+  $('quiz').hidden = !quiz.length; $('answers').replaceChildren(); $('result').textContent = '';
+  for (const [index, q] of quiz.entries()) {
+    const field = document.createElement('fieldset'), legend = document.createElement('legend');
+    legend.textContent = (index + 1) + '. ' + q.question + (q.source.page ? ' (' + q.source.page + '-sahifa)' : '');
+    field.append(legend);
+    q.choices.forEach((choice, i) => {
+      const label = document.createElement('label'), radio = document.createElement('input');
+      radio.type = 'radio'; radio.name = 'q' + q.id; radio.value = String(i);
+      answerInputs.push(radio); label.append(radio, document.createTextNode(choice)); field.append(label);
+    });
+    const feedback = document.createElement('p'); feedback.dataset.feedback = String(q.id); field.append(feedback); $('answers').append(field);
+  }
+  if (quiz.length) {
+    submitAnswer = document.createElement('button'); submitAnswer.type = 'submit'; submitAnswer.textContent = 'Javoblarni tekshirish'; $('answers').append(submitAnswer);
+  }
+  updatePracticeProgress();
+}
 $('generate').onclick = () => {
   resetQuiz();
   try {
-    quiz = generateQuiz(pages || $('lesson').value, { count: Number($('count').value), mode: $('mode').value });
-    $('status').textContent = quiz.length ? quiz.length + ' ta savol tayyor.' : 'Matn yoki turli so‘zlar yetarli emas. Yana bir necha gap kiriting.';
-    $('quiz').hidden = quiz.length === 0; $('answers').replaceChildren(); $('result').textContent = '';
-    for (const q of quiz) {
-      const field = document.createElement('fieldset'), legend = document.createElement('legend');
-      legend.textContent = q.id + '. ' + q.question + (q.source.page ? ' (' + q.source.page + '-sahifa)' : '');
-      field.append(legend);
-      q.choices.forEach((choice, i) => { const label = document.createElement('label'), radio = document.createElement('input'); radio.type = 'radio'; radio.name = 'q'+q.id; radio.value = String(i); label.append(radio, document.createTextNode(choice)); field.append(label); });
-      const feedback = document.createElement('p'); feedback.dataset.feedback = String(q.id); field.append(feedback); $('answers').append(field);
-    }
-    if (quiz.length) { const button = document.createElement('button'); button.type = 'submit'; button.textContent = 'Javoblarni tekshirish'; $('answers').append(button); }
+    fullQuiz = generateQuiz(pages || $('lesson').value, { count: Number($('count').value), mode: $('mode').value });
+    $('status').textContent = fullQuiz.length ? fullQuiz.length + ' ta savol tayyor.' : 'Matn yoki turli so‘zlar yetarli emas. Yana bir necha gap kiriting.';
+    renderPracticeRound(fullQuiz);
   } catch (e) { $('status').textContent = e.message; $('quiz').hidden = true; }
 };
 $('answers').onsubmit = event => {
   event.preventDefault();
+  if (!quiz.length || roundGraded) return;
   const data = new FormData(event.currentTarget);
-  const grade = gradeQuiz(quiz, quiz.map(q => data.has('q'+q.id) ? Number(data.get('q'+q.id)) : null));
-  $('result').textContent = 'Natija: ' + grade.score + ' / ' + grade.total + ' (' + grade.percentage + '%)';
-  grade.items.forEach((item,i) => {const node = $('answers').querySelector('[data-feedback="'+quiz[i].id+'"]'); node.className=item.correct?'correct':'incorrect'; node.textContent=(item.correct?'To‘g‘ri! ':'To‘g‘ri javob: '+item.answer+'. ')+'Manba: '+item.source.text;});
+  const round = gradePracticeRound(quiz, quiz.map(q => data.has('q'+q.id) ? Number(data.get('q'+q.id)) : null), masteredIds);
+  masteredIds = round.masteredIds; retryQuestions = round.remaining; roundCount++; roundGraded = true;
+  const grade = round.grade;
+  $('result').textContent = 'Natija: ' + grade.score + ' / ' + grade.total + ' (' + grade.percentage + '%)' +
+    (retryQuestions.length ? '. Qayta mashq qilish: ' + retryQuestions.length + ' ta.' : masteredIds.length === fullQuiz.length ? '. Hammasi o‘zlashtirildi!' : '');
+  grade.items.forEach((item,i) => {
+    const node = $('answers').querySelector('[data-feedback="'+quiz[i].id+'"]');
+    node.className=item.correct?'correct':'incorrect';
+    node.textContent=(item.correct?'To‘g‘ri! ':'To‘g‘ri javob: '+item.answer+'. ')+(quiz[i].edited?'O‘qituvchi tahriri. Asl manba: ':'Manba: ')+item.source.text;
+  });
+  for (const radio of answerInputs) radio.disabled = true;
+  if (submitAnswer) submitAnswer.disabled = true;
+  $('retryMistakes').hidden = !retryQuestions.length;
+  updatePracticeProgress();
 };
+$('retryMistakes').onclick = () => {
+  if (roundGraded && retryQuestions?.length) renderPracticeRound(retryQuestions);
+};
+$('restartPractice').onclick = () => {
+  if (!fullQuiz.length) return;
+  resetPractice(); renderPracticeRound(fullQuiz);
+};
+$('editTeacher').onclick = () => {
+  if (!$('teacherEditor').hidden) { closeTeacher(); return; }
+  if (!fullQuiz.length) return;
+  closeTeacher();
+  $('teacherEditor').hidden = false; $('editTeacher').setAttribute('aria-expanded','true');
+  for (const [index, q] of fullQuiz.entries()) {
+    const field = document.createElement('fieldset'), legend = document.createElement('legend');
+    legend.textContent = (index + 1) + '-savol'; field.append(legend);
+    const questionLabel = document.createElement('label'), question = document.createElement('textarea');
+    questionLabel.textContent = 'Savol matni'; question.value = q.question; question.maxLength = 500; question.rows = 2; question.required = true;
+    questionLabel.append(question); field.append(questionLabel);
+    const options = [];
+    q.choices.forEach((choice, i) => {
+      const row = document.createElement('div'); row.className = 'teacher-option';
+      const answerLabel = document.createElement('label'), answer = document.createElement('input');
+      answerLabel.textContent = String.fromCharCode(65 + i) + ') variant'; answer.type = 'text'; answer.value = choice; answer.maxLength = 350; answer.required = true;
+      answerLabel.append(answer);
+      const correctLabel = document.createElement('label'), correct = document.createElement('input');
+      correct.type = 'radio'; correct.name = 'teacher-answer-'+q.id; correct.value = String(i); correct.checked = i === q.answerIndex;
+      correctLabel.append(correct, document.createTextNode('To‘g‘ri')); row.append(answerLabel, correctLabel); field.append(row);
+      options.push({answer, correct});
+    });
+    const source = document.createElement('p'); source.className = 'sub';
+    source.textContent = 'Asl manba'+(q.source.page?' ('+q.source.page+'-sahifa)':'')+': '+q.source.text; field.append(source);
+    $('teacherQuestions').append(field);
+    teacherFields.push({id:q.id, question, options});
+  }
+};
+$('teacherForm').onsubmit = event => {
+  event.preventDefault();
+  if (!fullQuiz.length || !teacherFields.length) return;
+  try {
+    const drafts = teacherFields.map(f => ({id:f.id, question:f.question.value, choices:f.options.map(o=>o.answer.value), answerIndex:f.options.findIndex(o=>o.correct.checked)}));
+    fullQuiz = editQuizQuestions(fullQuiz, drafts);
+    resetPractice(); renderPracticeRound(fullQuiz); closeTeacher();
+    $('status').textContent = 'O‘qituvchi tahriri saqlandi. Yangi mashq boshlandi.';
+    $('result').textContent = 'Tahrirlar saqlandi. Yangi testni yeching.';
+  } catch(error) { $('teacherStatus').textContent = error.message; }
+};
+$('cancelTeacher').onclick = closeTeacher;
+function printQuiz(answerKey) {
+  if (!fullQuiz.length) return;
+  $('printText').textContent = formatQuizPrint(fullQuiz,{answerKey});
+  document.body.classList.add('dono-printing');
+  try { window.print(); } catch (error) { clearPrint(); $('status').textContent = 'Chop etish ochilmadi: '+error.message; }
+}
+$('printWorksheet').onclick = () => printQuiz(false);
+$('printKey').onclick = () => printQuiz(true);
 function saveOutput(text,mime,name){
   if(activeUrl)URL.revokeObjectURL(activeUrl);
   activeUrl=URL.createObjectURL(new Blob([text],{type:mime}));
   const a=document.createElement('a');a.href=activeUrl;a.download=name;a.click();
 }
-$('download').onclick = () => saveOutput(JSON.stringify(quiz,null,2),'application/json','dono-quiz.json');
-$('questions').onclick = () => saveOutput(formatQuizMarkdown(quiz,{includeAnswers:false}),'text/markdown;charset=utf-8','dono-test.md');
-$('key').onclick = () => saveOutput(formatQuizMarkdown(quiz),'text/markdown;charset=utf-8','dono-test-javoblar.md');
+$('download').onclick = () => saveOutput(JSON.stringify(fullQuiz,null,2),'application/json','dono-quiz.json');
+$('questions').onclick = () => saveOutput(formatQuizMarkdown(fullQuiz,{includeAnswers:false}),'text/markdown;charset=utf-8','dono-test.md');
+$('key').onclick = () => saveOutput(formatQuizMarkdown(fullQuiz),'text/markdown;charset=utf-8','dono-test-javoblar.md');
 
 // A source change discards the old flashcards, just like the old quiz.
 function resetCards() {

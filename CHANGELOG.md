@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-25
+
+- Retry missed/unanswered quiz questions and track session-only mastery.
+- Edit questions, choices, correct answers while retaining exact original sources.
+- Separate printable student worksheet and teacher answer key; regression tests.
+
 ## 0.3.0 — 2026-12-25
 
 - Added source-grounded study flashcards with definition and cloze formats, reveal and navigation.

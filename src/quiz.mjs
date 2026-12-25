@@ -130,7 +130,7 @@ export function formatQuizMarkdown(quiz, { includeAnswers = true } = {}) {
     '### '+(i+1)+'. '+safe(q.question)+(q.source?.page ? ' (sahifa '+q.source.page+')' : ''),
     ...q.choices.map((choice,j)=>'- '+String.fromCharCode(65+j)+') '+safe(choice))
   ].join('\n')).join('\n\n');
-  const answers = quiz.map((q,i)=> (i+1)+'. '+String.fromCharCode(65+q.answerIndex)+') '+safe(q.answer)+' — Manba: '+safe(q.source?.text)).join('\n');
+  const answers = quiz.map((q,i)=> (i+1)+'. '+String.fromCharCode(65+q.answerIndex)+') '+safe(q.answer)+(q.edited?' — O‘qituvchi tahriri. Asl manba: ':' — Manba: ')+safe(q.source?.text)).join('\n');
   return '# DONO Quiz Uz — test\n\n'+questions+(includeAnswers?'\n\n## Javoblar va manbalar\n\n'+answers:'')+'\n';
 }
 
@@ -165,4 +165,53 @@ export function generateFlashcards(input, { count = 10, seed } = {}) {
     }
   }
   return [...shuffle(definitions,random), ...shuffle(blanks,random)].slice(0,count).map((card,i)=>({id:i+1,...card}));
+}
+
+/** Grade a single practice round, returning unresolved questions and cumulative mastered IDs.
+ * The caller keeps the session in memory; this helper does not store any data.
+ */
+export function gradePracticeRound(quiz, answers, masteredIds = []) {
+  const grade = gradeQuiz(quiz, answers);
+  const mastered = new Set(masteredIds);
+  const remaining = [];
+  grade.items.forEach((item, i) => {
+    if (item.correct) mastered.add(item.id);
+    else remaining.push(quiz[i]);
+  });
+  return { grade, remaining, masteredIds: [...mastered] };
+}
+
+/** Validate a complete teacher edit atomically; never change the exact original source. */
+export function editQuizQuestions(quiz, drafts) {
+  if (!Array.isArray(quiz) || !Array.isArray(drafts) || quiz.length !== drafts.length) throw new TypeError('Savollar soni mos kelmadi.');
+  return quiz.map((q, i) => {
+    const d = drafts[i], fail = message => { throw new RangeError((i + 1) + '-savol: ' + message); };
+    if (!d || d.id !== q.id) fail('Savol mos kelmadi.');
+    if (typeof d.question !== 'string' || !d.question.trim() || d.question.length > 500) fail('Savol matni 1–500 belgi bo‘lishi kerak.');
+    const question = d.question.trim();
+    if (!Array.isArray(d.choices) || d.choices.length !== q.choices.length || d.choices.some(c => typeof c !== 'string' || !c.trim() || c.length > 350)) fail('Har bir variant 1–350 belgi bo‘lishi kerak.');
+    const choices = d.choices.map(c => c.trim());
+    const keys = choices.map(c => normalize(c).replace(/\s+/gu, ' '));
+    if (new Set(keys).size !== choices.length) fail('Javob variantlari takrorlanmasligi kerak.');
+    if (!Number.isInteger(d.answerIndex) || d.answerIndex < 0 || d.answerIndex >= choices.length) fail('Bitta to‘g‘ri javobni tanlang.');
+    const edited = !!q.edited || question !== q.question || d.answerIndex !== q.answerIndex || choices.some((c, j) => c !== q.choices[j]);
+    return { ...q, question, choices, answerIndex: d.answerIndex, answer: choices[d.answerIndex], ...(edited ? { edited: true } : {}) };
+  });
+}
+
+/** Text for an isolated printable worksheet or a separate answer key. */
+export function formatQuizPrint(quiz, { answerKey = false } = {}) {
+  if (!Array.isArray(quiz)) throw new TypeError('Expected quiz array');
+  const letter = index => String.fromCharCode(65 + index);
+  if (answerKey) {
+    return 'DONO Quiz Uz — Javoblar kaliti\n\n' + quiz.map((q, i) =>
+      (i + 1) + '. ' + letter(q.answerIndex) + ') ' + q.answer +
+      (q.edited ? ' [O‘qituvchi tahrirlagan]' : '') +
+      '\nAsl manba' + (q.source.page ? ' (' + q.source.page + '-sahifa)' : '') + ': ' + q.source.text
+    ).join('\n\n') + '\n';
+  }
+  return 'DONO Quiz Uz — Test varag‘i\nIsm: ____________________  Sana: __________\n\n' +
+    quiz.map((q, i) => (i + 1) + '. ' + q.question +
+      (q.source.page ? ' (' + q.source.page + '-sahifa)' : '') + '\n' +
+      q.choices.map((c, j) => '   ' + letter(j) + ') ' + c).join('\n')).join('\n\n') + '\n';
 }
