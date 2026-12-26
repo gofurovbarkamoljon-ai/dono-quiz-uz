@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.1 — 2026-12-26
+
+- Acknowledge review-save state only after browser storage confirms the write; retry after a failed write no longer falsely reports another-window conflict.
+- Ask for confirmation before overwriting an externally updated or removed review record. No storage format, privacy scope or automatic save changes.
+
 ## 0.12.0
 
 - Optional repeatable tests and spaced review schedule; explicit local storage, JSON progress export and per-test/all review reset. No automatic tracking or upload.

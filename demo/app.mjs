@@ -31,10 +31,16 @@ async function reviewAction(action){
       let count=0;for(let i=0;i<localStorage.length;i++)if(localStorage.key(i)?.startsWith(REVIEW_PREFIX))count++;
       if(count>=20&&localStorage.getItem(storeKey)===null)throw Error('20 ta test chegarasi. Keraksiz saqlangan mashqlarni o‘chiring.');
       const existing=localStorage.getItem(storeKey);
-      if(existing!==null&&existing!==reviewSavedBaseline&&!window.confirm('Bu test uchun avval saqlangan natija bor yoki boshqa oynada o‘zgargan. Avvalgi jadval o‘rniga joriy jadvalni saqlaysizmi?'))return;
+      if(existing!==reviewSavedBaseline){
+        const message=existing===null
+          ?'Bu testning avval saqlangan jadvali boshqa oynada o‘chirilgan. Joriy jadvalni qayta saqlaysizmi?'
+          :'Bu test uchun avval saqlangan natija bor yoki boshqa oynada o‘zgargan. Avvalgi jadval o‘rniga joriy jadvalni saqlaysizmi?';
+        if(!window.confirm(message))return;
+      }
       const value={version:1,key,entries:reviewEntries};
       if(!validReviewRecord(value,target))throw Error('Natija noto‘g‘ri.');
-      reviewSavedBaseline=JSON.stringify(value);localStorage.setItem(storeKey,reviewSavedBaseline);$('reviewStatus').textContent='Natija shu brauzerda saqlandi.';
+      // Only a successful write acknowledges a new stored baseline.
+      const serialized=JSON.stringify(value);localStorage.setItem(storeKey,serialized);reviewSavedBaseline=serialized;$('reviewStatus').textContent='Natija shu brauzerda saqlandi.';
     }else if(action==='load'){
       if(reviewEntries.length&&!window.confirm('Joriy saqlanmagan mashq natijasi o‘rniga shu testning avvalgi holatini ochasizmi?'))return;
       const raw=localStorage.getItem(storeKey);
