@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0
+
+- Optional repeatable tests and spaced review schedule; explicit local storage, JSON progress export and per-test/all review reset. No automatic tracking or upload.
+- Exact quiz digest prevents wrong-source recovery; immediate retries do not advance future review date.
+
 ## 0.11.1 — 2026-12-25
 
 - Improve source-glossary candidate quality with a narrow Latin/Cyrillic auxiliary-verb filter and phrase-aware handling of qabul qiladi. Preserve explicit definitions and source provenance; quiz/card generation is unchanged.

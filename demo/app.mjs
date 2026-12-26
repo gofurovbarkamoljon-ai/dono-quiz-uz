@@ -1,10 +1,71 @@
-import { generateQuiz, formatQuizMarkdown, generateFlashcards, generateGlossary, formatGlossaryText, gradePracticeRound, editQuizQuestions, formatQuizPrint } from '../src/quiz.mjs';
+import { generateQuiz, formatQuizMarkdown, generateFlashcards, generateGlossary, formatGlossaryText, gradePracticeRound, editQuizQuestions, formatQuizPrint, reviewQuizKey, validReviewRecord, updateReviewEntries, dueReviewQuestions } from '../src/quiz.mjs';
 import { extractPdfPages, pdfModuleUrls, examplePdfBytes, conversionCoreUrl } from '../src/pdf.mjs';
 const $ = id => document.getElementById(id);
 let cards = [], cardIndex = 0, glossary=[];
 let pages = null, quiz = [], fullQuiz = [], activeUrl = null, sourceRevision = 0;
 let masteredIds = [], roundCount = 0, retryQuestions = null, roundGraded = false;
 let answerInputs = [], submitAnswer = null, teacherFields = [];
+let reviewEntries=[],reviewBusy=false,reviewEpoch=0,reviewSavedBaseline=null;
+const REVIEW_PREFIX='dono-quiz-review-v1:';
+function resetReview(){reviewEpoch++;reviewEntries=[];reviewBusy=false;reviewSavedBaseline=null;$('reviewStatus').textContent='';paintReview()}
+function paintReview(){
+  const due=dueReviewQuestions(fullQuiz,reviewEntries);
+  $('reviewProgress').textContent=fullQuiz.length?'Takrorlashga tayyor: '+due.length+' / '+fullQuiz.length+'. Mashq qilingan savollar: '+reviewEntries.length+'.':'';
+  $('dueReview').disabled=!fullQuiz.length||!due.length||reviewBusy;
+  $('saveReview').disabled=!reviewEntries.length||reviewBusy;
+  $('exportReview').disabled=!reviewEntries.length||reviewBusy;
+  $('loadReview').disabled=!fullQuiz.length||reviewBusy;
+  $('clearReview').disabled=!fullQuiz.length||reviewBusy;
+  $('clearAllReview').disabled=reviewBusy;
+}
+async function reviewAction(action){
+  if(!fullQuiz.length||reviewBusy)return;
+  const target=fullQuiz,epoch=reviewEpoch;reviewBusy=true;paintReview();
+  const current=()=>target===fullQuiz&&epoch===reviewEpoch;
+  try{
+    const key=await reviewQuizKey(target);
+    if(!current())return;
+    const storeKey=REVIEW_PREFIX+key;
+    if(action==='save'){
+      if(!reviewEntries.length)return;
+      let count=0;for(let i=0;i<localStorage.length;i++)if(localStorage.key(i)?.startsWith(REVIEW_PREFIX))count++;
+      if(count>=20&&localStorage.getItem(storeKey)===null)throw Error('20 ta test chegarasi. Keraksiz saqlangan mashqlarni o‘chiring.');
+      const existing=localStorage.getItem(storeKey);
+      if(existing!==null&&existing!==reviewSavedBaseline&&!window.confirm('Bu test uchun avval saqlangan natija bor yoki boshqa oynada o‘zgargan. Avvalgi jadval o‘rniga joriy jadvalni saqlaysizmi?'))return;
+      const value={version:1,key,entries:reviewEntries};
+      if(!validReviewRecord(value,target))throw Error('Natija noto‘g‘ri.');
+      reviewSavedBaseline=JSON.stringify(value);localStorage.setItem(storeKey,reviewSavedBaseline);$('reviewStatus').textContent='Natija shu brauzerda saqlandi.';
+    }else if(action==='load'){
+      if(reviewEntries.length&&!window.confirm('Joriy saqlanmagan mashq natijasi o‘rniga shu testning avvalgi holatini ochasizmi?'))return;
+      const raw=localStorage.getItem(storeKey);
+      if(!raw){$('reviewStatus').textContent='Aynan shu test uchun saqlangan natija topilmadi.';return}
+      if(raw.length>20000)throw Error('Saqlangan natija noto‘g‘ri.');
+      const value=JSON.parse(raw);
+      if(value.key!==key||!validReviewRecord(value,target))throw Error('Saqlangan natija mos emas.');
+      reviewEntries=value.entries;reviewSavedBaseline=raw;$('reviewStatus').textContent='Avvalgi mashq jadvali tiklandi. Vaqti kelgan savollarni oching.';
+    }else if(action==='clear'){
+      if(!window.confirm('Shu testning saqlangan mashq jadvali o‘chirilsinmi?'))return;
+      localStorage.removeItem(storeKey);reviewEntries=[];reviewSavedBaseline=null;$('reviewStatus').textContent='Saqlangan va joriy takrorlash jadvali o‘chirildi.';
+    }else if(action==='export'){
+      if(!reviewEntries.length)return;
+      saveOutput(JSON.stringify({version:1,key,entries:reviewEntries},null,2),'application/json;charset=utf-8','dono-mashq-natijasi.json');$('reviewStatus').textContent='Mashq natijasi JSON fayli tayyor.';
+    }
+  }catch(e){if(current())$('reviewStatus').textContent=e.message?.startsWith('20 ta test')?e.message:'Natija saqlanmadi yoki olinmadi. Brauzer xotirasi va aynan bir xil testni tekshiring. Joriy mashq o‘zgarmagan.'}
+  finally{if(current()){reviewBusy=false;paintReview()}}
+}
+$('saveReview').onclick=()=>reviewAction('save');
+$('loadReview').onclick=()=>reviewAction('load');
+$('exportReview').onclick=()=>reviewAction('export');
+$('clearReview').onclick=()=>reviewAction('clear');
+$('clearAllReview').onclick=()=>{
+  if(reviewBusy||!window.confirm('Bu brauzerdagi DONO Quiz saqlangan barcha mashq jadvallari o‘chirilsinmi?'))return;
+  try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(REVIEW_PREFIX))keys.push(k)}for(const k of keys)localStorage.removeItem(k);resetReview();$('reviewStatus').textContent='Saqlangan barcha mashq jadvallari o‘chirildi.'}catch{$('reviewStatus').textContent='O‘chirish tasdiqlanmadi.'}
+};
+$('dueReview').onclick=()=>{
+  if(reviewBusy)return;
+  const due=dueReviewQuestions(fullQuiz,reviewEntries);
+  if(due.length)renderPracticeRound(due);
+};
 function closeTeacher() {
   $('teacherEditor').hidden = true;
   $('editTeacher').setAttribute('aria-expanded', 'false');
@@ -30,7 +91,7 @@ if (typeof window !== 'undefined') window.addEventListener('afterprint', clearPr
 
 function resetQuiz() {
   quiz = []; fullQuiz = [];
-  resetPractice(); closeTeacher(); clearPrint();
+  resetPractice(); resetReview(); closeTeacher(); clearPrint();
   answerInputs = []; submitAnswer = null;
   $('quiz').hidden = true;
   $('answers').replaceChildren();
@@ -145,23 +206,24 @@ function renderPracticeRound(questions) {
   if (quiz.length) {
     submitAnswer = document.createElement('button'); submitAnswer.type = 'submit'; submitAnswer.textContent = 'Javoblarni tekshirish'; $('answers').append(submitAnswer);
   }
-  updatePracticeProgress();
+  updatePracticeProgress(); paintReview();
 }
 $('generate').onclick = () => {
   resetQuiz();
   try {
-    fullQuiz = generateQuiz(pages || $('lesson').value, { count: Number($('count').value), mode: $('mode').value });
+    fullQuiz = generateQuiz(pages || $('lesson').value, { count: Number($('count').value), mode: $('mode').value, seed: $('repeatableQuiz').checked?42:undefined });
     $('status').textContent = fullQuiz.length ? fullQuiz.length + ' ta savol tayyor.' : 'Matn yoki turli so‘zlar yetarli emas. Yana bir necha gap kiriting.';
     renderPracticeRound(fullQuiz);
   } catch (e) { $('status').textContent = e.message; $('quiz').hidden = true; }
 };
 $('answers').onsubmit = event => {
   event.preventDefault();
-  if (!quiz.length || roundGraded) return;
+  if (!quiz.length || roundGraded || reviewBusy) return;
   const data = new FormData(event.currentTarget);
   const round = gradePracticeRound(quiz, quiz.map(q => data.has('q'+q.id) ? Number(data.get('q'+q.id)) : null), masteredIds);
   masteredIds = round.masteredIds; retryQuestions = round.remaining; roundCount++; roundGraded = true;
   const grade = round.grade;
+  reviewEntries=updateReviewEntries(reviewEntries,grade);paintReview();
   $('result').textContent = 'Natija: ' + grade.score + ' / ' + grade.total + ' (' + grade.percentage + '%)' +
     (retryQuestions.length ? '. Qayta mashq qilish: ' + retryQuestions.length + ' ta.' : masteredIds.length === fullQuiz.length ? '. Hammasi o‘zlashtirildi!' : '');
   grade.items.forEach((item,i) => {
@@ -215,7 +277,7 @@ $('teacherForm').onsubmit = event => {
   try {
     const drafts = teacherFields.map(f => ({id:f.id, question:f.question.value, choices:f.options.map(o=>o.answer.value), answerIndex:f.options.findIndex(o=>o.correct.checked)}));
     fullQuiz = editQuizQuestions(fullQuiz, drafts);
-    resetPractice(); renderPracticeRound(fullQuiz); closeTeacher();
+    resetPractice(); resetReview(); renderPracticeRound(fullQuiz); closeTeacher();
     $('status').textContent = 'O‘qituvchi tahriri saqlandi. Yangi mashq boshlandi.';
     $('result').textContent = 'Tahrirlar saqlandi. Yangi testni yeching.';
   } catch(error) { $('teacherStatus').textContent = error.message; }
