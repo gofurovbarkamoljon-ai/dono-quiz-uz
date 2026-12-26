@@ -299,3 +299,40 @@ export function formatQuizPrint(quiz, { answerKey = false } = {}) {
       (q.source.page ? ' (' + q.source.page + '-sahifa)' : '') + '\n' +
       q.choices.map((c, j) => '   ' + letter(j) + ') ' + c).join('\n')).join('\n\n') + '\n';
 }
+
+/** Exact quiz identifier for voluntary local review; source text is hashed, not persisted.
+ * This is not encryption. On shared devices, use the session-only mode.
+ */
+export async function reviewQuizKey(quiz, subtle=globalThis.crypto?.subtle) {
+  if(!Array.isArray(quiz)||!quiz.length||quiz.length>50||!subtle)throw new Error('Ko‘rib chiqish kaliti mavjud emas.');
+  const exact=JSON.stringify(quiz.map(q=>[q.id,q.question,q.choices,q.answerIndex,q.source?.page??null,q.source?.text??'',!!q.edited]));
+  const hash=await subtle.digest('SHA-256',new TextEncoder().encode(exact));
+  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+}
+export function validReviewRecord(record,quiz) {
+  if(!record||record.version!==1||typeof record.key!=='string'||!/^[a-f0-9]{64}$/.test(record.key)||!Array.isArray(record.entries)||record.entries.length>quiz.length)return false;
+  const ids=new Set(quiz.map(q=>q.id)),seen=new Set();
+  for(const e of record.entries){
+    if(!e||Object.keys(e).sort().join(',')!=='correct,dueAt,id,streak,wrong'||!ids.has(e.id)||seen.has(e.id)||![e.correct,e.wrong].every(x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000)||!Number.isSafeInteger(e.streak)||e.streak<0||e.streak>5||e.streak>e.correct||!Number.isSafeInteger(e.dueAt)||e.dueAt<0||e.dueAt>8640000000000000)return false;
+    seen.add(e.id);
+  }
+  return Object.keys(record).sort().join(',')==='entries,key,version';
+}
+/** Simple spaced review: incorrect = due now, successive correct = 1,3,7,14,30 days.
+ * Counts/streaks are practice signals only, not grades or proof of knowledge.
+ */
+export function updateReviewEntries(previous,grade,now=Date.now()) {
+  if(!Number.isSafeInteger(now)||now<0||now>8640000000000000-30*86400000)throw new TypeError('Invalid review time');
+  const result=new Map(previous.map(e=>[e.id,{...e}]));
+  for(const item of grade.items) {
+    const prior=result.get(item.id)||{id:item.id,correct:0,wrong:0,streak:0,dueAt:0};
+    const early=item.correct&&prior.streak>0&&prior.dueAt>now;
+    const streak=item.correct?(early?prior.streak:Math.min(prior.streak+1,5)):0;
+    result.set(item.id,{id:item.id,correct:Math.min(1000000,prior.correct+(item.correct?1:0)),wrong:Math.min(1000000,prior.wrong+(item.correct?0:1)),streak,dueAt:early?prior.dueAt:now+(streak?[1,3,7,14,30][streak-1]*86400000:0)});
+  }
+  return [...result.values()].sort((a,b)=>a.id-b.id);
+}
+export function dueReviewQuestions(quiz,entries,now=Date.now()) {
+  const byId=new Map(entries.map(e=>[e.id,e]));
+  return quiz.filter(q=>!byId.has(q.id)||byId.get(q.id).dueAt<=now);
+}

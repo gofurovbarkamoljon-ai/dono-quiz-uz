@@ -20,7 +20,9 @@ DONO Quiz Uz is an open-source, privacy-first toolkit for creating practice ques
 - O‘quv kartochkalari: matndagi tire bilan ajratilgan ta’riflar va bo‘sh joyli gaplar; javobni oching, manbasini tekshiring, oldingi/keyingi kartochkaga o‘ting. Hech qanday o‘quvchi ma’lumoti saqlanmaydi.
 - Matn qatlamli PDF va DOCX fayllarni bevosita brauzerda o‘qish; fayllar serverga yuborilmaydi. DOCX 30 MiB gacha; asosiy matn olinadi, asl maket/rasm va sahifa raqamlari olinmaydi.
 - Takrorlanuvchi testlar uchun seed, avtomatik baholash, JSON va Markdown eksport (javobsiz test varag‘i, alohida javoblar va manbalar).
-- AI API kaliti, hisob, foydalanuvchi ma’lumotlari bazasi yoki sun’iy intellekt xizmati talab qilinmaydi.
+- Oraliqli takrorlash: xato savollar bugun; ketma-ket to‘g‘ri javoblar 1, 3, 7, 14 va 30 kundan keyin (muddatdan oldin qayta yechish intervalni oshirmaydi). **Bir xil test** bilan aynan o‘sha matn/tur/son va test savollarini qayta yaratib, ixtiyoriy saqlangan jadvalni tiklang. Savollar, javoblar yoki ularning manba parchalari o‘zgarsa, boshqa test hisoblanadi.
+- Mashq jadvali faqat aniq “Shu test natijasini qurilmada saqlash” tanlanganda browser localStorage’da saqlanadi; SHA-256 test belgisi, savol raqami, urinish soni, takrorlash sanasi (eng ko‘pi 20 test), savol matni yoki ism yo‘q. Alohida JSON eksport, bitta test yoki barcha jadvalni o‘chirish mumkin. Saqlash odatda o‘chiq, boshqa qurilmaga sinxronlash va JSON import yo‘q. Umumiy qurilmada saqlamang; hashing shifrlash emas.
+- AI API kaliti, hisob, serverdagi foydalanuvchi ma’lumotlari bazasi yoki sun’iy intellekt xizmati talab qilinmaydi.
 
 This is a rule-based study tool, not a generative LLM. Questions and answers are drawn from the supplied text. Teachers and students should review each question before using it for an assessment.
 

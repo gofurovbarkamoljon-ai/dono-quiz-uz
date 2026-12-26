@@ -20,8 +20,8 @@
 <body><main><header><div class="mark">D</div><div><p class="eyebrow">OCHIQ KODLI TA’LIM MODULI</p><h1>DONO Quiz Uz</h1><p class="sub">Matn, PDF va Word’dan manbali testlar va o‘quv kartochkalari. Ma’lumotlar qurilmangizda qoladi.</p></div></header>
 <nav class="tool-links" aria-label="Qo‘shimcha ta’lim vositalari"><a id="studyTools" href="https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/study/index.html">📄 Slayd, referat, mustaqil ish va dars rejasi</a><a id="convertTools" href="https://gofurovbarkamoljon-ai.github.io/dono-quiz-uz/tools/conversion/index.html">↔ PDF va Word (matn)</a><span class="sub">Hujjat, taqdimot va matn konvertori alohida vositalarda ochiladi.</span></nav>
 <section class="panel"><h2>1. Dars materialini kiriting</h2><p class="sub" id="standaloneNotice" hidden>Bu yuklab olingan bitta HTML fayli matn va TXT uchun. PDF yoki DOCX import uchun onlayn DONO Quiz Uz yoki mahalliy to‘liq versiyani ishlating.</p><label>Dars matni<textarea id="lesson" rows="9" placeholder="Kamida bir necha to‘liq gap kiriting..."></textarea></label>
-<div class="controls"><label><span id="fileLabel">TXT, PDF yoki DOCX fayl</span><input type="file" id="file" accept=".txt,.pdf,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><label>Savol / kartochka / atama soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><button id="generate">Test tuzish</button> <button id="makeCards" class="secondary">Kartochkalar tuzish</button> <button id="makeGlossary" class="secondary">Atamalar lug‘ati</button> <button id="example" class="secondary">Namunaviy dars</button> <button id="examplePdf" class="secondary" hidden>Namunaviy PDF</button> <button id="exampleDocx" class="secondary" hidden>Namunaviy Word</button><p class="sub">PDF ichida matn qatlami bo‘lishi kerak; skanerlangan sahifalar uchun OCR kerak. Word (DOCX) asosiy matni olinadi, asl maket va sahifa raqamlari tiklanmaydi; .doc va .docm qo‘llanmaydi. Fayllar serverga yuborilmaydi.</p></section>
-<section class="panel" id="quiz" hidden><h2>2. Testni yeching</h2><form id="answers"></form><div id="result" role="status" aria-live="polite"></div><p class="sub" id="practiceProgress" role="status" aria-live="polite"></p><div class="controls"><button type="button" id="retryMistakes" hidden>Xato / javobsiz savollarni qayta mashq qilish</button><button type="button" id="restartPractice" class="secondary">Hammasini qayta boshlash</button></div><p class="sub">Mashq natijasi faqat shu ochiq sahifada turadi. Eksport va chop etish to‘liq test uchun.</p><div class="controls"><button id="download" class="secondary">JSON eksport</button><button id="questions" class="secondary">Test varag‘i (Markdown)</button><button id="key" class="secondary">Javoblar bilan (Markdown)</button></div><div class="controls"><button type="button" id="editTeacher" class="secondary" aria-controls="teacherEditor" aria-expanded="false">O‘qituvchi: savollarni tahrirlash</button><button type="button" id="printWorksheet" class="secondary">Test varag‘ini chop etish</button><button type="button" id="printKey" class="secondary">Alohida javoblar kalitini chop etish</button></div><div id="wordExportControls" hidden><h3>Word (DOCX) eksport</h3><p class="sub">To‘liq test va alohida javoblar kaliti. O‘quvchi javoblari kiritilmaydi; oddiy matnli tahrirlanadigan hujjat.</p><div class="controls"><button id="wordWorksheet" type="button" class="secondary">Test varag‘i (Word)</button><button id="wordKey" type="button" class="secondary">Javoblar kaliti (Word)</button></div><p id="wordExportStatus" role="status" aria-live="polite"></p></div></section>
+<div class="controls"><label><span id="fileLabel">TXT, PDF yoki DOCX fayl</span><input type="file" id="file" accept=".txt,.pdf,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><label>Savol / kartochka / atama soni <select id="count"><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label><label>Test turi <select id="mode"><option value="cloze">Bo‘sh joyni to‘ldirish</option><option value="concept">Manbaga mos fikr</option></select></label></div><p id="status" role="status" aria-live="polite"></p><label><input type="checkbox" id="repeatableQuiz"> Bir xil test (keyingi takrorlash uchun)</label><button id="generate">Test tuzish</button> <button type="button" id="clearAllReview" class="secondary">Barcha saqlangan mashqlarni o‘chirish</button> <button id="makeCards" class="secondary">Kartochkalar tuzish</button> <button id="makeGlossary" class="secondary">Atamalar lug‘ati</button> <button id="example" class="secondary">Namunaviy dars</button> <button id="examplePdf" class="secondary" hidden>Namunaviy PDF</button> <button id="exampleDocx" class="secondary" hidden>Namunaviy Word</button><p class="sub">PDF ichida matn qatlami bo‘lishi kerak; skanerlangan sahifalar uchun OCR kerak. Word (DOCX) asosiy matni olinadi, asl maket va sahifa raqamlari tiklanmaydi; .doc va .docm qo‘llanmaydi. Fayllar serverga yuborilmaydi.</p></section>
+<section class="panel" id="quiz" hidden><h2>2. Testni yeching</h2><form id="answers"></form><div id="result" role="status" aria-live="polite"></div><p class="sub" id="practiceProgress" role="status" aria-live="polite"></p><div class="controls"><button type="button" id="retryMistakes" hidden>Xato / javobsiz savollarni qayta mashq qilish</button><button type="button" id="restartPractice" class="secondary">Hammasini qayta boshlash</button></div><section aria-labelledby="reviewHeading"><h3 id="reviewHeading">Oraliqli takrorlash</h3><p class="sub">Xato yoki javobsiz savollar bugun; ketma-ket to‘g‘ri javoblar 1, 3, 7, 14 va 30 kundan keyin takrorlanadi. Bu mashq tavsiyasi, baho emas.</p><p id="reviewProgress" role="status" aria-live="polite"></p><div class="controls"><button type="button" id="dueReview" class="secondary">Takrorlash vaqti kelgan savollar</button><button type="button" id="saveReview" class="secondary">Shu test natijasini qurilmada saqlash</button><button type="button" id="loadReview" class="secondary">Saqlangan natijani tiklash</button><button type="button" id="exportReview" class="secondary">Mashq natijasi (JSON)</button><button type="button" id="clearReview" class="secondary">Shu testning saqlangan natijasini o‘chirish</button></div><p class="sub">Avtomatik saqlash yo‘q. Saqlashni tanlasangiz, shu brauzerda savol matni emas, testning SHA-256 belgisi va mashq sonlari qoladi. Umumiy qurilmada saqlamang. Keyingi safar aynan bir xil matn, test turi va savol soni bilan “Bir xil test”ni tanlang. Eksport qilingan JSON maxfiy bo‘lishi mumkin.</p><p id="reviewStatus" role="status" aria-live="polite"></p></section><div class="controls"><button id="download" class="secondary">JSON eksport</button><button id="questions" class="secondary">Test varag‘i (Markdown)</button><button id="key" class="secondary">Javoblar bilan (Markdown)</button></div><div class="controls"><button type="button" id="editTeacher" class="secondary" aria-controls="teacherEditor" aria-expanded="false">O‘qituvchi: savollarni tahrirlash</button><button type="button" id="printWorksheet" class="secondary">Test varag‘ini chop etish</button><button type="button" id="printKey" class="secondary">Alohida javoblar kalitini chop etish</button></div><div id="wordExportControls" hidden><h3>Word (DOCX) eksport</h3><p class="sub">To‘liq test va alohida javoblar kaliti. O‘quvchi javoblari kiritilmaydi; oddiy matnli tahrirlanadigan hujjat.</p><div class="controls"><button id="wordWorksheet" type="button" class="secondary">Test varag‘i (Word)</button><button id="wordKey" type="button" class="secondary">Javoblar kaliti (Word)</button></div><p id="wordExportStatus" role="status" aria-live="polite"></p></div></section>
 <section class="panel" id="teacherEditor" hidden aria-labelledby="teacherHeading"><h2 id="teacherHeading">O‘qituvchi tahriri</h2><p class="sub">Savol, variant va to‘g‘ri javobni tekshiring. Tahrir asl manba gapini o‘zgartirmaydi; yangi mazmun uchun o‘qituvchi javobgar. Saqlash mashq natijalarini tozalaydi.</p><form id="teacherForm"><div id="teacherQuestions"></div><p id="teacherStatus" role="status" aria-live="polite"></p><button type="submit">Tahrirlarni saqlash</button> <button type="button" id="cancelTeacher" class="secondary">Bekor qilish</button></form></section>
 <section id="printArea" aria-hidden="true"><pre id="printText"></pre></section>
 <section class="panel" id="cards" hidden aria-labelledby="cardHeading"><h2 id="cardHeading">O‘quv kartochkalari</h2><p id="cardProgress" role="status" aria-live="polite"></p><p class="sub" id="cardKind"></p><p id="cardFront" class="card-front"></p><button id="revealCard" aria-controls="cardBack" aria-expanded="false">Javobni ko‘rsatish</button><div id="cardBack" hidden aria-live="polite"><p id="cardAnswer" class="correct"></p><p id="cardSource" class="sub"></p></div><div class="controls"><button id="prevCard" class="secondary">Oldingi</button><button id="nextCard" class="secondary">Keyingi</button></div><p class="sub">Kartochkalar faqat berilgan matndan olinadi. Javobni ochishdan oldin eslab ko‘ring.</p></section>
@@ -328,6 +328,43 @@ function formatQuizPrint(quiz, { answerKey = false } = {}) {
       q.choices.map((c, j) => '   ' + letter(j) + ') ' + c).join('\n')).join('\n\n') + '\n';
 }
 
+/** Exact quiz identifier for voluntary local review; source text is hashed, not persisted.
+ * This is not encryption. On shared devices, use the session-only mode.
+ */
+async function reviewQuizKey(quiz, subtle=globalThis.crypto?.subtle) {
+  if(!Array.isArray(quiz)||!quiz.length||quiz.length>50||!subtle)throw new Error('Ko‘rib chiqish kaliti mavjud emas.');
+  const exact=JSON.stringify(quiz.map(q=>[q.id,q.question,q.choices,q.answerIndex,q.source?.page??null,q.source?.text??'',!!q.edited]));
+  const hash=await subtle.digest('SHA-256',new TextEncoder().encode(exact));
+  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+}
+function validReviewRecord(record,quiz) {
+  if(!record||record.version!==1||typeof record.key!=='string'||!/^[a-f0-9]{64}$/.test(record.key)||!Array.isArray(record.entries)||record.entries.length>quiz.length)return false;
+  const ids=new Set(quiz.map(q=>q.id)),seen=new Set();
+  for(const e of record.entries){
+    if(!e||Object.keys(e).sort().join(',')!=='correct,dueAt,id,streak,wrong'||!ids.has(e.id)||seen.has(e.id)||![e.correct,e.wrong].every(x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000)||!Number.isSafeInteger(e.streak)||e.streak<0||e.streak>5||e.streak>e.correct||!Number.isSafeInteger(e.dueAt)||e.dueAt<0||e.dueAt>8640000000000000)return false;
+    seen.add(e.id);
+  }
+  return Object.keys(record).sort().join(',')==='entries,key,version';
+}
+/** Simple spaced review: incorrect = due now, successive correct = 1,3,7,14,30 days.
+ * Counts/streaks are practice signals only, not grades or proof of knowledge.
+ */
+function updateReviewEntries(previous,grade,now=Date.now()) {
+  if(!Number.isSafeInteger(now)||now<0||now>8640000000000000-30*86400000)throw new TypeError('Invalid review time');
+  const result=new Map(previous.map(e=>[e.id,{...e}]));
+  for(const item of grade.items) {
+    const prior=result.get(item.id)||{id:item.id,correct:0,wrong:0,streak:0,dueAt:0};
+    const early=item.correct&&prior.streak>0&&prior.dueAt>now;
+    const streak=item.correct?(early?prior.streak:Math.min(prior.streak+1,5)):0;
+    result.set(item.id,{id:item.id,correct:Math.min(1000000,prior.correct+(item.correct?1:0)),wrong:Math.min(1000000,prior.wrong+(item.correct?0:1)),streak,dueAt:early?prior.dueAt:now+(streak?[1,3,7,14,30][streak-1]*86400000:0)});
+  }
+  return [...result.values()].sort((a,b)=>a.id-b.id);
+}
+function dueReviewQuestions(quiz,entries,now=Date.now()) {
+  const byId=new Map(entries.map(e=>[e.id,e]));
+  return quiz.filter(q=>!byId.has(q.id)||byId.get(q.id).dueAt<=now);
+}
+
 /** Adapter for PDF.js 4.x: extracts only embedded text, locally. */
 function pdfText(items) {
   const rows = [];
@@ -443,6 +480,67 @@ let cards = [], cardIndex = 0, glossary=[];
 let pages = null, quiz = [], fullQuiz = [], activeUrl = null, sourceRevision = 0;
 let masteredIds = [], roundCount = 0, retryQuestions = null, roundGraded = false;
 let answerInputs = [], submitAnswer = null, teacherFields = [];
+let reviewEntries=[],reviewBusy=false,reviewEpoch=0,reviewSavedBaseline=null;
+const REVIEW_PREFIX='dono-quiz-review-v1:';
+function resetReview(){reviewEpoch++;reviewEntries=[];reviewBusy=false;reviewSavedBaseline=null;$('reviewStatus').textContent='';paintReview()}
+function paintReview(){
+  const due=dueReviewQuestions(fullQuiz,reviewEntries);
+  $('reviewProgress').textContent=fullQuiz.length?'Takrorlashga tayyor: '+due.length+' / '+fullQuiz.length+'. Mashq qilingan savollar: '+reviewEntries.length+'.':'';
+  $('dueReview').disabled=!fullQuiz.length||!due.length||reviewBusy;
+  $('saveReview').disabled=!reviewEntries.length||reviewBusy;
+  $('exportReview').disabled=!reviewEntries.length||reviewBusy;
+  $('loadReview').disabled=!fullQuiz.length||reviewBusy;
+  $('clearReview').disabled=!fullQuiz.length||reviewBusy;
+  $('clearAllReview').disabled=reviewBusy;
+}
+async function reviewAction(action){
+  if(!fullQuiz.length||reviewBusy)return;
+  const target=fullQuiz,epoch=reviewEpoch;reviewBusy=true;paintReview();
+  const current=()=>target===fullQuiz&&epoch===reviewEpoch;
+  try{
+    const key=await reviewQuizKey(target);
+    if(!current())return;
+    const storeKey=REVIEW_PREFIX+key;
+    if(action==='save'){
+      if(!reviewEntries.length)return;
+      let count=0;for(let i=0;i<localStorage.length;i++)if(localStorage.key(i)?.startsWith(REVIEW_PREFIX))count++;
+      if(count>=20&&localStorage.getItem(storeKey)===null)throw Error('20 ta test chegarasi. Keraksiz saqlangan mashqlarni o‘chiring.');
+      const existing=localStorage.getItem(storeKey);
+      if(existing!==null&&existing!==reviewSavedBaseline&&!window.confirm('Bu test uchun avval saqlangan natija bor yoki boshqa oynada o‘zgargan. Avvalgi jadval o‘rniga joriy jadvalni saqlaysizmi?'))return;
+      const value={version:1,key,entries:reviewEntries};
+      if(!validReviewRecord(value,target))throw Error('Natija noto‘g‘ri.');
+      reviewSavedBaseline=JSON.stringify(value);localStorage.setItem(storeKey,reviewSavedBaseline);$('reviewStatus').textContent='Natija shu brauzerda saqlandi.';
+    }else if(action==='load'){
+      if(reviewEntries.length&&!window.confirm('Joriy saqlanmagan mashq natijasi o‘rniga shu testning avvalgi holatini ochasizmi?'))return;
+      const raw=localStorage.getItem(storeKey);
+      if(!raw){$('reviewStatus').textContent='Aynan shu test uchun saqlangan natija topilmadi.';return}
+      if(raw.length>20000)throw Error('Saqlangan natija noto‘g‘ri.');
+      const value=JSON.parse(raw);
+      if(value.key!==key||!validReviewRecord(value,target))throw Error('Saqlangan natija mos emas.');
+      reviewEntries=value.entries;reviewSavedBaseline=raw;$('reviewStatus').textContent='Avvalgi mashq jadvali tiklandi. Vaqti kelgan savollarni oching.';
+    }else if(action==='clear'){
+      if(!window.confirm('Shu testning saqlangan mashq jadvali o‘chirilsinmi?'))return;
+      localStorage.removeItem(storeKey);reviewEntries=[];reviewSavedBaseline=null;$('reviewStatus').textContent='Saqlangan va joriy takrorlash jadvali o‘chirildi.';
+    }else if(action==='export'){
+      if(!reviewEntries.length)return;
+      saveOutput(JSON.stringify({version:1,key,entries:reviewEntries},null,2),'application/json;charset=utf-8','dono-mashq-natijasi.json');$('reviewStatus').textContent='Mashq natijasi JSON fayli tayyor.';
+    }
+  }catch(e){if(current())$('reviewStatus').textContent=e.message?.startsWith('20 ta test')?e.message:'Natija saqlanmadi yoki olinmadi. Brauzer xotirasi va aynan bir xil testni tekshiring. Joriy mashq o‘zgarmagan.'}
+  finally{if(current()){reviewBusy=false;paintReview()}}
+}
+$('saveReview').onclick=()=>reviewAction('save');
+$('loadReview').onclick=()=>reviewAction('load');
+$('exportReview').onclick=()=>reviewAction('export');
+$('clearReview').onclick=()=>reviewAction('clear');
+$('clearAllReview').onclick=()=>{
+  if(reviewBusy||!window.confirm('Bu brauzerdagi DONO Quiz saqlangan barcha mashq jadvallari o‘chirilsinmi?'))return;
+  try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(REVIEW_PREFIX))keys.push(k)}for(const k of keys)localStorage.removeItem(k);resetReview();$('reviewStatus').textContent='Saqlangan barcha mashq jadvallari o‘chirildi.'}catch{$('reviewStatus').textContent='O‘chirish tasdiqlanmadi.'}
+};
+$('dueReview').onclick=()=>{
+  if(reviewBusy)return;
+  const due=dueReviewQuestions(fullQuiz,reviewEntries);
+  if(due.length)renderPracticeRound(due);
+};
 function closeTeacher() {
   $('teacherEditor').hidden = true;
   $('editTeacher').setAttribute('aria-expanded', 'false');
@@ -468,7 +566,7 @@ if (typeof window !== 'undefined') window.addEventListener('afterprint', clearPr
 
 function resetQuiz() {
   quiz = []; fullQuiz = [];
-  resetPractice(); closeTeacher(); clearPrint();
+  resetPractice(); resetReview(); closeTeacher(); clearPrint();
   answerInputs = []; submitAnswer = null;
   $('quiz').hidden = true;
   $('answers').replaceChildren();
@@ -583,23 +681,24 @@ function renderPracticeRound(questions) {
   if (quiz.length) {
     submitAnswer = document.createElement('button'); submitAnswer.type = 'submit'; submitAnswer.textContent = 'Javoblarni tekshirish'; $('answers').append(submitAnswer);
   }
-  updatePracticeProgress();
+  updatePracticeProgress(); paintReview();
 }
 $('generate').onclick = () => {
   resetQuiz();
   try {
-    fullQuiz = generateQuiz(pages || $('lesson').value, { count: Number($('count').value), mode: $('mode').value });
+    fullQuiz = generateQuiz(pages || $('lesson').value, { count: Number($('count').value), mode: $('mode').value, seed: $('repeatableQuiz').checked?42:undefined });
     $('status').textContent = fullQuiz.length ? fullQuiz.length + ' ta savol tayyor.' : 'Matn yoki turli so‘zlar yetarli emas. Yana bir necha gap kiriting.';
     renderPracticeRound(fullQuiz);
   } catch (e) { $('status').textContent = e.message; $('quiz').hidden = true; }
 };
 $('answers').onsubmit = event => {
   event.preventDefault();
-  if (!quiz.length || roundGraded) return;
+  if (!quiz.length || roundGraded || reviewBusy) return;
   const data = new FormData(event.currentTarget);
   const round = gradePracticeRound(quiz, quiz.map(q => data.has('q'+q.id) ? Number(data.get('q'+q.id)) : null), masteredIds);
   masteredIds = round.masteredIds; retryQuestions = round.remaining; roundCount++; roundGraded = true;
   const grade = round.grade;
+  reviewEntries=updateReviewEntries(reviewEntries,grade);paintReview();
   $('result').textContent = 'Natija: ' + grade.score + ' / ' + grade.total + ' (' + grade.percentage + '%)' +
     (retryQuestions.length ? '. Qayta mashq qilish: ' + retryQuestions.length + ' ta.' : masteredIds.length === fullQuiz.length ? '. Hammasi o‘zlashtirildi!' : '');
   grade.items.forEach((item,i) => {
@@ -653,7 +752,7 @@ $('teacherForm').onsubmit = event => {
   try {
     const drafts = teacherFields.map(f => ({id:f.id, question:f.question.value, choices:f.options.map(o=>o.answer.value), answerIndex:f.options.findIndex(o=>o.correct.checked)}));
     fullQuiz = editQuizQuestions(fullQuiz, drafts);
-    resetPractice(); renderPracticeRound(fullQuiz); closeTeacher();
+    resetPractice(); resetReview(); renderPracticeRound(fullQuiz); closeTeacher();
     $('status').textContent = 'O‘qituvchi tahriri saqlandi. Yangi mashq boshlandi.';
     $('result').textContent = 'Tahrirlar saqlandi. Yangi testni yeching.';
   } catch(error) { $('teacherStatus').textContent = error.message; }
